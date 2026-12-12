@@ -12,8 +12,9 @@ python project.py audit --capture demo/capture
 python project.py discover --capture demo/capture
 python project.py retrieve --catalog demo/catalog.json --query "offline archive"
 python project.py falsify-portability
+python project.py falsify-aggregation
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -48,11 +49,11 @@ Manifest format: a JSON object mapping relative file paths to lowercase SHA-256.
 
 An actual hash audit of the private starting snapshot passed: 14 query pages, 280 sampled search items, deduplicated to 260 issue identities across 224 case-folded repositories, captured 2026-12-12 18:29:29–18:30:27 UTC. Domain memberships: accessibility 38, education 40, evidence 39, portability 40, recovery 39, reproducibility 40, retrieval 39. Memberships overlap. This is a single-page updated-descending convenience sample, not a representative survey or demand estimate. The captures and real account references are not distributed. Hash consistency does not establish source authenticity. Independently reproduced upstream bugs: zero. No fresh network collection was performed in this iteration.
 
-Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Worker cache-first behavior, localForage storage, schema-based packaging, domain-specific benchmark assertions and nbgrader workflows. A generic offline-shell wrapper was rejected at the documentation baseline. A generic converter's claimed advantage was rejected for the synthetic text-cell recovery task below. This does not reject real export needs. Other opportunities remain hypotheses. No world prototype or breakthrough is claimed.
+Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Worker cache-first behavior, localForage storage, schema-based packaging, domain-specific benchmark assertions and nbgrader workflows. A generic offline-shell wrapper was rejected at the documentation baseline. A generic converter's claimed advantage was rejected for the synthetic text-cell recovery task below. The synthetic aggregation probe also rejects a scoped generic-verifier proposal when ordinary normalization and domain assertions suffice. This does not reject real export or reproducibility needs. Other opportunities remain hypotheses. No world prototype or breakthrough is claimed.
 
 ## Verification state
 
-`selfcheck.py` passed 16 tests in approximately 3–4 seconds, both in the workspace and from a copied release directory using isolated interpreter mode. It covers deduplication/order, null bodies, PR exclusion, hostile evidence labels, hash/provenance tampering, traversal, input sealing, retrieval edge cases, collection boundaries, failure exit codes, CSV edge cases and copied-directory operation. All six workspace entry/module files compiled. Mock HTTP tests do not certify live connectivity. Input manifest and private research hashes were unchanged before/after checks. Publication itself remains the supervisor's responsibility.
+`selfcheck.py` has 19 offline tests, including three new aggregation regressions: exact boolean policy/invalid values, hand-counted group oracles, and a same-count counterexample with CLI output. The release check runs it in the workspace and from an exact copied directory in isolated interpreter mode. It also covers deduplication/order, null bodies, PR exclusion, hostile evidence labels, hash/provenance tampering, traversal, input sealing, retrieval edge cases, collection boundaries, failure exit codes, CSV edge cases and copied-directory operation. Seven workspace entry/module files are compiled. Mock HTTP tests do not certify live connectivity. Input manifest and private research hashes are compared before/after checks. Publication itself remains the supervisor's responsibility.
 
 ## Reproducible portability falsifier
 
@@ -61,3 +62,15 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 Measured fixture: 4 rows × 5 columns, 20 cells. Plain CSV changed two null cells to empty strings; the schema baseline changed zero cells. All six boundary groups passed: timezone offsets/precision, verbatim units, null vs empty vs sentinel-looking text, identifier whitespace, quoted multiline Unicode, and numeric text lexemes. The command therefore emits `reject_generic_converter`. Empty-row handling is also regression-tested. Runtime of the core in-memory comparison was below one millisecond in the recorded run, not a performance guarantee.
 
 Scope: text-cell recovery under a cooperating explicit schema. No timezone/unit conversion, FIT parser, actual application importer, recovery after network failure, health dataset or interoperability guarantee. This bounded probe is not an arbitrary CSV conversion API. The synthetic fixture falsifies a claimed mechanism advantage; it cannot validate demand or reproduce an upstream bug. The simpler baseline wins this task, so no new converter product is proposed.
+
+## Reproducible scientific-aggregation falsifier
+
+`python project.py falsify-aggregation` uses only self-authored `fixtures/aggregation.json` and in-memory SQLite; it never executes issue-supplied code. Six cases have hand-counted expected summaries, independent of the implementation: integer booleans, textual booleans, mixed supported forms, missing/all-null groups, empty input and distinct per-group rates. Seven unsupported values must raise rather than silently become false. Exact supported forms are integer/Python boolean 0/1 and text `true`, `false`, `0`, `1`; null is missing and excluded from the denominator. This is an illustrative declared contract, not a universal lexical policy.
+
+Strongest baseline: explicit import normalization plus ordinary domain-authored group assertions. Ablation: run exactly the same SQLite AVG without normalization. SQLite converts nonnumeric boolean text to zero during AVG; a successful query is not evidence of a correct scientific result. The baseline is compared to fixture expectations, not to another call of its own normalizer.
+
+Designed adversarial case: reverse six binary labels, preserving group sizes, nonmissing counts, range checks and global rate 1/2. Expected group rates 1/3 and 2/3 become 2/3 and 1/3. A domain-blind count/range guard accepts; a per-group oracle rejects. This shows the tested generic guard lacks domain meaning, not that all generic validation is impossible. This counterexample is not held-out demand evidence.
+
+Pre-registered decision: emit `reject_generic_benchmark_verifier` only if all six baseline cases match the manual oracle, removing normalization changes an answer, all seven unsupported values fail, and the counterexample preserves the global rate while evading the generic guard and failing the domain oracle. Otherwise emit `no_signal`. The CLI includes each actual/expected summary, checks and SQLite version. Consumer ownership of an oracle provides no measured advantage over ordinary domain tests in this scope, so no new verifier product is proposed.
+
+Limits: synthetic data only; no upstream bug reproduction, scientific dataset, elapsed-time/memory-limit verification, universal semantic verifier, blind validation, cross-domain transfer or demand claim. The public corpus measurements above remain scoped research observations, not conclusions from these synthetic fixtures.

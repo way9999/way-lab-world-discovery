@@ -17,6 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import project
 import research
 import roundtrip
+import aggregation
 
 
 class Checks(unittest.TestCase):
@@ -226,11 +227,51 @@ class Checks(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertEqual(json.loads(stdout.getvalue())["decision"], "reject_generic_converter")
 
+    def test_aggregation_exact_boolean_contract_and_invalid_values(self):
+        for value, expected in ((True, 1), (False, 0), (0, 0), (1, 1),
+                                ("true", 1), ("false", 0), ("0", 0), ("1", 1), (None, None)):
+            with self.subTest(value=value):
+                self.assertEqual(aggregation.normalize(value), expected)
+        fixture = research.load(project.FIXTURES / "aggregation.json")
+        for value in fixture["invalid_values"]:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                aggregation.summarize([["all", value]], normalized=True)
+
+    def test_aggregation_manual_oracles_and_normalization_ablation(self):
+        fixture = research.load(project.FIXTURES / "aggregation.json")
+        for case in fixture["cases"]:
+            with self.subTest(case=case["id"]):
+                self.assertEqual(aggregation.summarize(case["rows"], normalized=True), case["expected"])
+        self.assertEqual(aggregation.summarize([["all", "true"]], normalized=False),
+                         [{"group": "all", "rows": 1, "observed": 1, "rate": 0.0}])
+        self.assertEqual(aggregation.summarize([["all", "true"]], normalized=True),
+                         [{"group": "all", "rows": 1, "observed": 1, "rate": 1.0}])
+        self.assertEqual(aggregation.summarize([], normalized=True), [])
+        self.assertEqual(aggregation.summarize([["all", None]], normalized=True),
+                         [{"group": "all", "rows": 1, "observed": 0, "rate": None}])
+
+    def test_aggregation_same_count_counterexample_and_cli(self):
+        fixture = research.load(project.FIXTURES / "aggregation.json")
+        case = fixture["counterexample"]
+        actual = aggregation.summarize(case["rows"], normalized=True)
+        self.assertTrue(aggregation.generic_guard(actual, case["expected"]))
+        self.assertNotEqual(actual, case["expected"])
+        self.assertEqual([row["rate"] for row in actual], [2 / 3, 1 / 3])
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code = project.main(["falsify-aggregation"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertTrue(all(result["checks"].values()))
+        self.assertEqual(result["decision"], "reject_generic_benchmark_verifier")
+        self.assertEqual(result["counterexample"]["original_global"],
+                         result["counterexample"]["changed_global"])
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.root / "release"
         isolated.mkdir()
         source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py"):
+        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py"):
             shutil.copyfile(source / name, isolated / name)
         shutil.copytree(source / "fixtures", isolated / "fixtures")
         def run(*args):
@@ -243,6 +284,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("retrieve", "--catalog", str(isolated / "fixtures/catalog.json"), "--query", "lesson")[0]["id"], "keyboard-lesson")
         self.assertEqual(run("discover", "--capture", str(self.root / "isolated-example/capture"))["domains"][0]["domain"], "portability")
         self.assertEqual(run("falsify-portability")["decision"], "reject_generic_converter")
+        self.assertEqual(run("falsify-aggregation")["decision"], "reject_generic_benchmark_verifier")
 
 
 if __name__ == "__main__":

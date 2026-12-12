@@ -1,0 +1,17 @@
+{
+  "synthetic": true,
+  "oracle": "Hand-counted expected summaries; null is missing, not failure; empty mean is null.",
+  "cases": [
+    {"id": "integer", "rows": [["all", 1], ["all", 0], ["all", 1]], "expected": [{"group": "all", "rows": 3, "observed": 3, "rate": 0.6666666666666666}]},
+    {"id": "text", "rows": [["all", "true"], ["all", "false"], ["all", "true"]], "expected": [{"group": "all", "rows": 3, "observed": 3, "rate": 0.6666666666666666}]},
+    {"id": "mixed", "rows": [["all", "true"], ["all", 0], ["all", "1"], ["all", "false"], ["all", "0"], ["all", 1]], "expected": [{"group": "all", "rows": 6, "observed": 6, "rate": 0.5}]},
+    {"id": "missing", "rows": [["all", null], ["all", "true"], ["all", "false"], ["unknown", null]], "expected": [{"group": "all", "rows": 3, "observed": 2, "rate": 0.5}, {"group": "unknown", "rows": 1, "observed": 0, "rate": null}]},
+    {"id": "empty", "rows": [], "expected": []},
+    {"id": "grouped", "rows": [["alpha", "true"], ["alpha", "false"], ["alpha", "false"], ["beta", "true"], ["beta", "true"], ["beta", "false"]], "expected": [{"group": "alpha", "rows": 3, "observed": 3, "rate": 0.3333333333333333}, {"group": "beta", "rows": 3, "observed": 3, "rate": 0.6666666666666666}]}
+  ],
+  "invalid_values": ["unknown", "TRUE", "", " true ", 2, -1, 0.5],
+  "counterexample": {
+    "rows": [["alpha", "false"], ["alpha", "true"], ["alpha", "true"], ["beta", "false"], ["beta", "false"], ["beta", "true"]],
+    "expected": [{"group": "alpha", "rows": 3, "observed": 3, "rate": 0.3333333333333333}, {"group": "beta", "rows": 3, "observed": 3, "rate": 0.6666666666666666}]
+  }
+}
