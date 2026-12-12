@@ -1,0 +1,10 @@
+{"cases":[
+{"id":"empty","plans":[],"attempts":[],"expected":[]},
+{"id":"first-pass","plans":[{"id":"a","budget":3}],"attempts":[{"id":"a","ordinal":1,"outcome":"pass"}],"expected":[{"id":"a","state":"clean","outcomes":["pass"],"observed":1}]},
+{"id":"fail-pass","plans":[{"id":"a","budget":2}],"attempts":[{"id":"a","ordinal":1,"outcome":"fail"},{"id":"a","ordinal":2,"outcome":"pass"}],"expected":[{"id":"a","state":"recovered","outcomes":["fail","pass"],"observed":2}]},
+{"id":"crash-pass","plans":[{"id":"a","budget":2}],"attempts":[{"id":"a","ordinal":1,"outcome":"crash"},{"id":"a","ordinal":2,"outcome":"pass"}],"expected":[{"id":"a","state":"recovered","outcomes":["crash","pass"],"observed":2}]},
+{"id":"exhausted","plans":[{"id":"a","budget":2}],"attempts":[{"id":"a","ordinal":1,"outcome":"fail"},{"id":"a","ordinal":2,"outcome":"crash"}],"expected":[{"id":"a","state":"failed","outcomes":["fail","crash"],"observed":2}]},
+{"id":"gap-pass","plans":[{"id":"a","budget":3}],"attempts":[{"id":"a","ordinal":1,"outcome":"fail"},{"id":"a","ordinal":3,"outcome":"pass"}],"expected":[{"id":"a","state":"incomplete","outcomes":["fail","pass"],"observed":2}]},
+{"id":"missing-tail","plans":[{"id":"a","budget":2}],"attempts":[{"id":"a","ordinal":1,"outcome":"fail"}],"expected":[{"id":"a","state":"incomplete","outcomes":["fail"],"observed":1}]},
+{"id":"unstarted-unicode","plans":[{"id":"未运行\nα","budget":1},{"id":"a","budget":1}],"attempts":[{"id":"a","ordinal":1,"outcome":"pass"}],"expected":[{"id":"a","state":"clean","outcomes":["pass"],"observed":1},{"id":"未运行\nα","state":"incomplete","outcomes":[],"observed":0}]}
+]}

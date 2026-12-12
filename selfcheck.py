@@ -26,6 +26,7 @@ import archive_identity
 import timeout_cohort
 import causal_edit
 import cjk_substring
+import retry_evidence
 
 
 class Checks(unittest.TestCase):
@@ -638,6 +639,36 @@ class Checks(unittest.TestCase):
             self.assertEqual(project.main(["falsify-cjk-substrings"]), 1)
         self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
 
+    def test_retry_evidence_recovered_incomplete_and_invalid_attempts(self):
+        result = self.isolated_run("falsify-retry-evidence")
+        self.assertEqual(result["decision"], "reject_last_result_as_clean_evidence")
+        self.assertTrue(all(result["checks"].values()), result)
+        rows = {c["id"]: c for c in result["cases"]}
+        self.assertEqual(len(rows), 8)
+        for name in ("fail-pass", "crash-pass"):
+            self.assertEqual(rows[name]["actual"]["sqlite"][0]["state"], "recovered")
+            self.assertEqual(rows[name]["actual"]["last_only"][0]["state"], "clean")
+        self.assertEqual(rows["crash-pass"]["actual"]["receipt"][0]["outcomes"], ["crash", "pass"])
+        for name in ("gap-pass", "missing-tail"):
+            self.assertEqual(rows[name]["actual"]["sqlite"][0]["state"], "incomplete")
+        self.assertEqual(rows["unstarted-unicode"]["actual"]["sqlite"][1]["observed"], 0)
+        for method in retry_evidence.METHODS:
+            self.assertEqual(len(result["rejected"][method]), 10)
+            for name, plans, attempts in retry_evidence.invalid_cases():
+                with self.subTest(method=method, invalid=name), self.assertRaises(ValueError):
+                    retry_evidence.summarize(plans, attempts, method)
+
+    def test_retry_evidence_wrong_oracle_cannot_claim_rejection(self):
+        fixture = research.load(retry_evidence.FIXTURE)
+        fixture["cases"][2]["expected"][0]["state"] = "clean"
+        result = retry_evidence.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_retry_evidence", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-retry-evidence"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -685,6 +716,7 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-timeouts")["decision"], "reject_success_only_as_full_cohort_comparison")
         self.assertEqual(run("falsify-causal-edits")["decision"], "reject_content_hash_as_causal_version")
         self.assertEqual(run("falsify-cjk-substrings")["decision"], "reject_ngram_bag_as_literal_substring")
+        self.assertEqual(run("falsify-retry-evidence")["decision"], "reject_last_result_as_clean_evidence")
 
 
 if __name__ == "__main__":

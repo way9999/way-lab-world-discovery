@@ -1,6 +1,6 @@
 # World Discovery
 
-Status: executable CLI with 37 synthetic consumer checks; latest opportunity comparison tests a missing-portable-encrypted-export pitch against documented native password protection, not real restore compatibility or demand. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
+Status: executable CLI with 39 synthetic consumer checks; latest falsifier compares complete attempt histories with last-result-only clean-run claims. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
 
 ## Quick start
 
@@ -24,6 +24,7 @@ python project.py falsify-archive
 python project.py falsify-timeouts
 python project.py falsify-causal-edits
 python project.py falsify-cjk-substrings
+python project.py falsify-retry-evidence
 python selfcheck.py
 python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py timeout_cohort.py causal_edit.py selfcheck.py
 ```
@@ -64,9 +65,9 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 37 offline tests, retaining historical consumer assertions and adding literal multilingual substring, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+`selfcheck.py` has 39 offline tests, retaining historical consumer assertions and adding recovered/incomplete attempt-history, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
 
-The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 37 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
+The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 39 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
 
 ## Reproducible portability falsifier
 
@@ -322,4 +323,18 @@ A private comparison examines official [encrypted exports](https://bitwarden.com
 The documentation also distinguishes ZIP attachments, JSON passkeys, omitted shared-vault data and omitted trash/Sends. A recoverable encrypted file is not necessarily a complete backup. Eight fixed quotation gates, raw-response provenance and eleven synthetic complete/missing/hash/URL controls constrain the private decision `reject_missing_portable_encrypted_export_wrapper`. Controls validate evidence gating, not recovery or demand. Consumer-owned recovery tasks remain on hold without caller-sealed disposable inputs and independent destination oracle.
 
 Vault, cryptography, account and import executions: zero. No real credentials, security certification, alternate-server compatibility, upstream reproduction, demand or breakthrough claim. No new world or duplicate encryption implementation. This bundle retains the working CLI, all 37 consumer regressions, full MIT license and tiny synthetic fixtures; no real report/account references, copied documentation, private captures or audit scripts. Real-corpus measurements keep their scope above; synthetic fixtures do not validate demand.
+
+## Capture syntax is independent of consumer references (iteration 34)
+
+A private read-only challenge crosses malformed captured base64 with three consumers: derived text citations, direct envelope citations and unreferenced source records. Eight non-ASCII whitespace characters are paired with allowed ASCII LF/CRLF wrapping and rejected punctuation. Unsupported encodings must remain incomplete, not complete; array content must be a structured error. Fixed-seed encoding and physical-LF byte quotation oracles retain deletion, altered quote, invalid locator, duplicate identifiers, missing references and source substitution controls. False positives, missed corruptions, warning mismatches, diagnostic mismatches and crashes are reported separately in private results; no copied target implementation or mutation archive is distributed here.
+
+The strongest baseline is source-level explicit ASCII transport grammar, ordinary decoding and per-source hashes, irrespective of whether evidence consumes the source. Consumer-owned encoding receipts demonstrate no new product advantage when ordinary validation suffices. This bundle retains the working CLI, all 37 consumer checks, full MIT license and tiny synthetic fixtures. Scoped real-corpus measurements above remain unchanged; designed cases do not establish real accuracy, accessible links, factual truth, authenticity, demand or breakthrough. No new world, issue collection, account access or publication was performed.
+
+## Retry evidence: eventual success is not a clean attempt history
+
+`python project.py falsify-retry-evidence` runs eight manually specified synthetic oracles using in-memory SQLite. The strongest baseline stores every attempt with test ID, ordinal and pass/fail/crash outcome, plus a consumer-declared roster and maximum attempts. A separate Python receipt compares the same evidence; a last-result-only ablation deliberately discards earlier outcome meaning. Classification distinguishes clean first pass, recovered eventual pass, exhausted failure and incomplete evidence (gaps, missing tail, unstarted tests). Outcomes stay ordered and visible; missing evidence is not silently classified as failure or success.
+
+Checks cover fail/pass, crash/pass, ordinal gaps, exhausted attempts, empty input, Unicode IDs, reverse arrival, ten invalid-input categories and a wrong oracle that must yield no_signal and CLI exit 1. Only all declared checks permit `reject_last_result_as_clean_evidence`. Ordinary SQL matching the consumer receipt kills new-wrapper necessity; no new world. Existing runners can retain flaky/failure records; this is not a missing native capability claim.
+
+Scope: designed attempt summaries, not a runner, real crash, scheduler, probability estimate, upstream reproduction, root-cause repair, demand or breakthrough. Synthetic cases do not validate real workflows. Real-corpus scope above is unchanged; no new issue collection. The release contains original code, MIT and tiny synthetic fixtures, not real reports, accounts or private logs. Actual results are recorded by private iteration checks, not inferred from fixture expectations.
 
