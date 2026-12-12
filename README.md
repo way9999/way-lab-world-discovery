@@ -21,8 +21,10 @@ python project.py falsify-seeds
 python project.py falsify-census
 python project.py falsify-feedback
 python project.py falsify-archive
+python project.py falsify-timeouts
+python project.py falsify-causal-edits
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py timeout_cohort.py causal_edit.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -61,7 +63,9 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 31 offline tests, retaining all historical 29 tests and adding exact ZIP record-recovery and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+`selfcheck.py` has 35 offline tests, retaining all historical 33 tests and adding causal-read-set persistence, ABA/dependency, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+
+The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 35 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
 
 ## Reproducible portability falsifier
 
@@ -234,3 +238,29 @@ Scope: self-generated small UTF-8 archives only, not a general archive import AP
 Measured synthetic outcome: exact recovery was 7/7 for the ordinary manifest and content-manifest, 4/7 for normalized-name identity, and 1/7 for blob-only identity (only the empty case). All referenced payload hashes passed even in lossy branches. All ten controls passed; the CLI emitted `reject_new_archive_wrapper_necessity`. Default and exact isolated-release selfchecks each passed 31/31; the 27-file release remained unchanged after execution. These results concern only the bundled designed fixtures, not demand or an upstream defect.
 
 The final probe serializes actual ZIP format into a BytesIO buffer, closes its ZipFile writer and opens a new ZipFile reader over those bytes; it does not extract or require temporary archive files. A local file-backed CLI attempt exceeded its unchanged five-second check budget; its cause was not established. Removing unrelated temporary-file creation keeps the identity experiment bounded without removing any case, oracle or hash check. No filesystem durability result is claimed.
+
+## Independent copied-target challenge (iteration 22)
+
+A separate private challenge attacks the current copied evidence auditor, not this release CLI. Its independently authored synthetic cases compare recursively tagged JSON values, exact Decimal numbers, LF-byte quotation positions and safe aliases of registered files. Cases include deep boolean/integer and integer/decimal differences, signed zero, equal decimal spellings, object ordering, absent/null members, deletion, altered quotes, newline changes, invalid locators, duplicate IDs and source substitution. Nested metadata values are adversarial schema inputs, not realistic repository identifiers.
+
+Observed false-positive, missed-corruption, diagnostic-mismatch and crash counts are kept separately in private iteration artifacts; historical target findings are not assumed to recur. Actual API and representative subprocess CLI results, immutable target hashes and portable replay artifacts remain private. The copied implementation, raw captures and private mutation corpus are not shipped. Ordinary strict parsing, recursive type-preserving comparison and contained path identity are the baseline; these synthetic challenges justify neither a new world product nor truth, demand or breakthrough claims. That iteration's 31-test default selfcheck and isolated synthetic commands were its acceptance surface; current test coverage is listed above.
+
+## Planned-cohort timeout falsifier
+
+```text
+python project.py falsify-timeouts
+```
+
+Self-authored `fixtures/timeout_cohort.json` contains seven manually computed oracles: empty input, zero/exact-budget successes, ranking reversal, all failures, a missing observation, varying budgets and a changed failed-run budget. No real issue data or upstream code is required. Ordinary SQLite LEFT JOIN/CASE/AVG over a declared task/budget roster is the strongest baseline; a consumer-owned complete outcome receipt uses separate Python arithmetic. Success-only averages remain useful conditional statistics, but do not answer the declared full-cohort question. SQLite documents that AVG excludes NULL; that primitive is not a bug.
+
+Declared PAR2-style convention: successful elapsed time, twice the configured per-run budget for an observed timeout/crash, and unknown full-cohort score if any observation is missing. This is a chosen synthetic scoring policy, not inferred completion time or a universally correct ranking. Manual expectations: flash has successful mean 1 and full score 10.5, steady has both 6; changing only the failed-run budget leaves successful mean 4 but changes full score 5 to 22. The CLI emits all actual/expected summaries, separate missing/failure counts, rankings, fixture SHA-256 and SQLite version. It checks reversed arrival and thirteen invalid-input controls, including duplicate/unplanned coordinates, nonfinite/negative times, status and budget boundaries, and booleans masquerading as numbers. The failed-oracle regression must emit no_signal with exit 1 rather than claiming rejection.
+
+Only after both ordinary SQL and the complete receipt satisfy every manual oracle and control, and success filtering reverses the declared ranking, the command emits `reject_success_only_as_full_cohort_comparison` (exit 0); otherwise no_signal (exit 1). A full receipt has no demonstrated advantage over ordinary SQL here, so no new wrapper or world is warranted. The real source report concerned stored booleans and configured limits, not this ranking example. No upstream reproduction, real runtime benchmarking, independent demand, held-out judgments, global ranking theorem or breakthrough claim. The real-corpus scope above is unchanged; synthetic fixtures do not validate demand.
+
+## Causal freshness versus content equality
+
+`python project.py falsify-causal-edits` runs eight independent synthetic oracles through four SQLite-backed mechanisms. Explicit policy: all declared read fields must be unwritten since capture; writing an equal value counts as an event, while unrelated unread fields may change. Ordinary field revisions checked under BEGIN IMMEDIATE are the strongest baseline; an independent consumer receipt uses the same declared read-set contract. A canonical SHA-256 content receipt and conservative whole-row version are comparators. Every case commits receiver writes, closes/reopens the database before editing, commits, and reopens to inspect exact values and revisions.
+
+Cases cover unchanged, overwritten, A→B→A, same-value writes, disjoint writes, changed read dependencies, null/empty text and Unicode multi-field edits. Regressions also exercise accepted Unicode/null commits, reverse order, eight malformed inputs rejected before database creation, and a deliberately wrong oracle producing no_signal / CLI exit 1. The command emits `reject_content_hash_as_causal_version` only when every oracle and control passes, the hash admits both stale-history cases, and the whole-row comparator rejects a policy-valid disjoint edit; otherwise no_signal / exit 1. Detailed actual/expected states are emitted as JSON, not inferred from a matching hash.
+
+This falsifies substitution under the stated causal policy, not value-based merging in general. Ordinary SQL and read-set receipts having the same ability kills new-wrapper necessity. Only sequential receiver commits and reopen are tested: no concurrent writers, crash/power durability, deletion/recreation, distributed clocks, real application integration, upstream reproduction, demand or breakthrough. The offline-shell public report anchors a transfer hypothesis only; synthetic fixtures do not establish that users need this policy. The real-corpus scope above remains unchanged. No new world is proposed; obtain an independent caller's read dependencies and conflict policy before further opportunity work.

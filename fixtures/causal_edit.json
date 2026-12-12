@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {"id":"unchanged", "initial":{"title":"A","note":"n"}, "writes":[], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":true,"receipt":true,"hash":true,"row_version":true}, "expected_current":{"title":"A","note":"n"}, "expected_edited":{"title":"C","note":"n"}},
+    {"id":"overwritten", "initial":{"title":"A","note":"n"}, "writes":[{"title":"B"}], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":false,"receipt":false,"hash":false,"row_version":false}, "expected_current":{"title":"B","note":"n"}, "expected_edited":{"title":"C","note":"n"}},
+    {"id":"aba", "initial":{"title":"A","note":"n"}, "writes":[{"title":"B"},{"title":"A"}], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":false,"receipt":false,"hash":true,"row_version":false}, "expected_current":{"title":"A","note":"n"}, "expected_edited":{"title":"C","note":"n"}},
+    {"id":"same-value", "initial":{"title":"A","note":"n"}, "writes":[{"title":"A"}], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":false,"receipt":false,"hash":true,"row_version":false}, "expected_current":{"title":"A","note":"n"}, "expected_edited":{"title":"C","note":"n"}},
+    {"id":"disjoint", "initial":{"title":"A","note":"n"}, "writes":[{"note":"new"}], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":true,"receipt":true,"hash":true,"row_version":false}, "expected_current":{"title":"A","note":"new"}, "expected_edited":{"title":"C","note":"new"}},
+    {"id":"read-dependency", "initial":{"title":"A","note":"n"}, "writes":[{"note":"new"}], "reads":["title","note"], "patch":{"title":"C"}, "expected_accept":{"sqlite":false,"receipt":false,"hash":false,"row_version":false}, "expected_current":{"title":"A","note":"new"}, "expected_edited":{"title":"C","note":"new"}},
+    {"id":"null-empty", "initial":{"title":null,"note":"n"}, "writes":[{"title":""}], "reads":["title"], "patch":{"title":"C"}, "expected_accept":{"sqlite":false,"receipt":false,"hash":false,"row_version":false}, "expected_current":{"title":"","note":"n"}, "expected_edited":{"title":"C","note":"n"}},
+    {"id":"unicode-multi", "initial":{"title":"e\u0301","note":""}, "writes":[{"title":"é"}], "reads":["title","note"], "patch":{"title":"新\n题\u2028","note":null}, "expected_accept":{"sqlite":false,"receipt":false,"hash":false,"row_version":false}, "expected_current":{"title":"é","note":""}, "expected_edited":{"title":"新\n题\u2028","note":null}}
+  ]
+}

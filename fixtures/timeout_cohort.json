@@ -1,0 +1,12 @@
+{
+  "oracle": "Seven hand-computed planned-cohort summaries; PAR2 is a declared convention, not inferred completion time.",
+  "cases": [
+    {"id":"empty", "plans":[], "runs":[], "expected":[]},
+    {"id":"success-boundaries", "plans":[["steady","zero",10],["steady","limit",10]], "runs":[["steady","zero","ok",0],["steady","limit","ok",10]], "expected":[{"algorithm":"steady","planned":2,"observed":2,"solved":2,"timeout":0,"crash":0,"missing":0,"success_mean":5.0,"par2":5.0}]},
+    {"id":"rank-reversal", "plans":[["flash","a",10],["flash","b",10],["steady","a",10],["steady","b",10]], "runs":[["flash","a","ok",1],["flash","b","timeout",10],["steady","a","ok",6],["steady","b","ok",6]], "expected":[{"algorithm":"flash","planned":2,"observed":2,"solved":1,"timeout":1,"crash":0,"missing":0,"success_mean":1.0,"par2":10.5},{"algorithm":"steady","planned":2,"observed":2,"solved":2,"timeout":0,"crash":0,"missing":0,"success_mean":6.0,"par2":6.0}]},
+    {"id":"all-failed", "plans":[["solver","a",10],["solver","b",10]], "runs":[["solver","a","timeout",10],["solver","b","crash",2]], "expected":[{"algorithm":"solver","planned":2,"observed":2,"solved":0,"timeout":1,"crash":1,"missing":0,"success_mean":null,"par2":20.0}]},
+    {"id":"missing", "plans":[["solver","a",10],["solver","b",10]], "runs":[["solver","a","ok",2]], "expected":[{"algorithm":"solver","planned":2,"observed":1,"solved":1,"timeout":0,"crash":0,"missing":1,"success_mean":2.0,"par2":null}]},
+    {"id":"variable-budget", "plans":[["solver","a",3],["solver","b",5]], "runs":[["solver","a","timeout",3],["solver","b","ok",4]], "expected":[{"algorithm":"solver","planned":2,"observed":2,"solved":1,"timeout":1,"crash":0,"missing":0,"success_mean":4.0,"par2":5.0}]},
+    {"id":"budget-shift", "plans":[["solver","a",20],["solver","b",5]], "runs":[["solver","a","timeout",20],["solver","b","ok",4]], "expected":[{"algorithm":"solver","planned":2,"observed":2,"solved":1,"timeout":1,"crash":0,"missing":0,"success_mean":4.0,"par2":22.0}]}
+  ]
+}

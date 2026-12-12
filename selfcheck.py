@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from contextlib import redirect_stderr, redirect_stdout
+from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 import io
 import json
@@ -22,6 +23,8 @@ import history
 import census_probe
 import feedback_gate
 import archive_identity
+import timeout_cohort
+import causal_edit
 
 
 class Checks(unittest.TestCase):
@@ -33,20 +36,32 @@ class Checks(unittest.TestCase):
         shutil.copytree(Path(__file__).resolve().parent, cls.release,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         cls.probe_results = {}
+        # Independent temporary stores let bounded process probes overlap.
+        # Futures retain failures too: later consumer assertions never rerun a failed probe.
+        cls.probe_workers = ThreadPoolExecutor(max_workers=2)
+        cls.probe_futures = {name: cls.probe_workers.submit(cls.execute_isolated, (name,))
+                             for name in ("falsify-history", "falsify-offline-retry",
+                                          "falsify-offline-crash", "falsify-seeds")}
 
     @classmethod
     def tearDownClass(cls):
+        cls.probe_workers.shutdown(wait=True)
         cls.release_tmp.cleanup()
+
+    @classmethod
+    def execute_isolated(cls, args):
+        return subprocess.run(
+            [sys.executable, "-I", "-S", "-B", str(cls.release / "project.py"), *args],
+            cwd=cls.release_root, capture_output=True, text=True,
+            timeout=15 if args[0] in ("falsify-history", "falsify-offline-crash", "falsify-offline-retry") else 5)
 
     def isolated_run(self, *args):
         # Share actual isolated process results, not a second execution of costly probes.
         cacheable = args[0].startswith("falsify-")
         if cacheable and args in self.probe_results:
             return self.probe_results[args]
-        process = subprocess.run(
-            [sys.executable, "-I", "-S", "-B", str(self.release / "project.py"), *args],
-            cwd=self.release_root, capture_output=True, text=True,
-            timeout=15 if args[0] in ("falsify-history", "falsify-offline-crash", "falsify-offline-retry") else 5)
+        future = self.probe_futures.get(args[0]) if len(args) == 1 else None
+        process = future.result() if future is not None else self.execute_isolated(args)
         self.assertEqual(process.returncode, 0, process.stderr)
         result = json.loads(process.stdout)
         if cacheable:
@@ -518,6 +533,81 @@ class Checks(unittest.TestCase):
             self.assertEqual(project.main(["falsify-archive"]), 1)
         self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
 
+    def test_timeouts_manual_cohort_oracles_and_invalid_observations(self):
+        result = self.isolated_run("falsify-timeouts")
+        self.assertEqual(result["decision"], "reject_success_only_as_full_cohort_comparison")
+        self.assertTrue(all(result["checks"].values()), result)
+        self.assertEqual(result["rankings"], {"success_only": ["flash", "steady"],
+                                            "declared_full_cohort": ["steady", "flash"]})
+        cases = {c["id"]: c for c in result["cases"]}
+        for case in cases.values():
+            for rows in case["actual"].values():
+                self.assertEqual(rows, case["expected"])
+        self.assertEqual(cases["empty"]["actual"]["sqlite"], [])
+        self.assertIsNone(cases["missing"]["actual"]["sqlite"][0]["par2"])
+        self.assertIsNone(cases["all-failed"]["actual"]["sqlite"][0]["success_mean"])
+        for method in ("sqlite", "receipt"):
+            self.assertEqual(len(result["rejected"][method]), 13)
+            for name, plans, runs in timeout_cohort.invalid_cases():
+                with self.subTest(method=method, invalid=name), self.assertRaises(ValueError):
+                    timeout_cohort.summarize(plans, runs, method)
+
+    def test_timeouts_wrong_oracle_and_cli_failure(self):
+        fixture = research.load(project.FIXTURES / "timeout_cohort.json")
+        fixture["cases"][1]["expected"][0]["par2"] = 123
+        result = timeout_cohort.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_timeouts", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-timeouts"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
+    def test_causal_edits_aba_dependencies_and_committed_reopen(self):
+        result = self.isolated_run("falsify-causal-edits")
+        self.assertEqual(result["decision"], "reject_content_hash_as_causal_version")
+        self.assertTrue(all(result["checks"].values()), result)
+        cases = {c["id"]: c for c in result["cases"]}
+        self.assertEqual(len(cases), 8)
+        for name in ("aba", "same-value"):
+            rows = cases[name]["actual"]
+            self.assertTrue(rows["hash"]["accepted"])
+            self.assertTrue(rows["hash"]["content_unchanged"])
+            self.assertFalse(rows["sqlite"]["accepted"])
+            self.assertEqual(rows["sqlite"]["after"], rows["sqlite"]["before"])
+        self.assertTrue(cases["disjoint"]["actual"]["sqlite"]["accepted"])
+        self.assertFalse(cases["disjoint"]["actual"]["row_version"]["accepted"])
+        self.assertFalse(cases["read-dependency"]["actual"]["sqlite"]["accepted"])
+        fixture = research.load(causal_edit.FIXTURE)
+        fixture["cases"].reverse()
+        reverse = causal_edit.evaluate(fixture)
+        self.assertEqual(cases, {c["id"]: c for c in reverse["cases"]})
+        self.assertEqual(len(result["rejected"]), 8)
+        for name, initial, writes, reads, patch_data in causal_edit.invalid_cases():
+            path = self.root / (name + ".sqlite")
+            with self.subTest(invalid=name), self.assertRaises(ValueError):
+                causal_edit.trial(path, dict(initial=initial, writes=writes, reads=reads, patch=patch_data), "sqlite")
+            self.assertFalse(path.exists())
+
+    def test_causal_edits_wrong_oracle_and_unicode_null_commit(self):
+        fixture = research.load(causal_edit.FIXTURE)
+        fixture["cases"][0]["expected_accept"]["sqlite"] = False
+        result = causal_edit.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_causal_edits", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-causal-edits"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+        for method in causal_edit.METHODS:
+            case = dict(initial={"title": "e\u0301", "note": ""}, writes=[],
+                        reads=["title", "note"], patch={"title": "新\n题\u2028", "note": None})
+            row = causal_edit.trial(self.root / (method + ".sqlite"), case, method)
+            self.assertTrue(row["accepted"])
+            self.assertEqual(row["before"]["title"]["value"], "e\u0301")
+            self.assertEqual(row["after"], {"title": {"value": "新\n题\u2028", "revision": 1},
+                                             "note": {"value": None, "revision": 1}})
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -562,6 +652,8 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-seeds")["decision"], "reject_addressed_generator_necessity")
         self.assertEqual(run("falsify-census")["decision"], "reject_query_votes_as_independent_demand")
         self.assertEqual(run("falsify-archive")["decision"], "reject_new_archive_wrapper_necessity")
+        self.assertEqual(run("falsify-timeouts")["decision"], "reject_success_only_as_full_cohort_comparison")
+        self.assertEqual(run("falsify-causal-edits")["decision"], "reject_content_hash_as_causal_version")
 
 
 if __name__ == "__main__":
