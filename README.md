@@ -15,8 +15,9 @@ python project.py falsify-portability
 python project.py falsify-aggregation
 python project.py falsify-history
 python project.py falsify-retrieval
+python project.py falsify-offline-retry
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -106,3 +107,23 @@ The strongest executable baseline is ordinary FTS5, literal quoted tokens joined
 Observed: overlap, BM25 and FTS5 each recovered 9/9 relevant judgments and correctly abstained on 1/4 no-answer cases. Strict eligibility recovered 8/9 and correctly abstained on 4/4. `experiment-guide` is relevant to `repeatable experiment` but lacks one literal word. All implemented invariants passed and the command emitted `reject_all_terms_as_general_replacement`. Output includes per-case rankings/hits, denominators, fixture SHA-256 and SQLite version; it exercises empty/punctuation/no-match queries, catalog reversal (including FTS insertion order), result bounds and a literal positive control. No issue bodies, real accounts, private catalog or third-party source code are bundled.
 
 The 22-test selfcheck passed both in the workspace and from an exact isolated copy; all nine workspace entry/module files compiled. These checks establish the exercised behavior only, not universal ranking quality or demand. Next evidence should be caller-supplied judgments withheld from mechanism design, not more rules tailored to this synthetic set.
+
+## Copied-auditor line protocol challenge (iteration 10)
+
+A subsequent private challenge exercised a newer read-only copied target with 71 synthetic cases: 25 valid, 45 corrupt and one expected-incomplete metadata case. An independent LF-byte line oracle observed 16/25 false positives and 16/45 missed corruptions, with zero crashes; the incomplete case passed. These include eight fixed-seed random triples. Unicode/control separators U+2028/U+2029/NEL/VT/FF/FS/GS/RS caused both exact quotes to be rejected and displaced LF locators to be accepted as complete. Five actual CLI calls agreed with API output; all 175 target manifest entries and the complete target tree remained unchanged.
+
+Prior JSONL Unicode, unbound metadata and invalid-port regressions passed in that target version. The initial larger random attempt timed out before complete measurements and is excluded. Results concern the exercised copied target under the explicit LF/CRLF line protocol, not this release CLI, real-corpus accuracy, truth, demand or novelty. No copied target code, captures or private challenge corpus is shipped here. The existing 22-test synthetic release suite remains intact; publication is performed only by the external supervisor.
+
+## Local-first response-loss falsifier (iteration 11)
+
+`python project.py falsify-offline-retry` uses only `fixtures/offline_retry.json`, temporary SQLite files and a real HTTP server bound to IPv4 loopback on an ephemeral port. No external service, proxy discovery, redirects or issue code. This is a bounded experiment, not a reusable delivery API. Permission to bind a local socket is required; failure is explicit.
+
+Strong baseline: ordinary durable SQLite outbox and receiver-side operation-key/payload/effect binding in one transaction. Compare client-only acknowledgement after success (receiver unchanged) and acknowledgement before sending. Existing alternatives: [SQLite transactions](https://www.sqlite.org/lang_transaction.html) and [HTTP idempotency, RFC 9110 section 9.2.2](https://www.rfc-editor.org/rfc/rfc9110#section-9.2.2). POST here has an explicit receiver contract; POST is not inherently idempotent.
+
+Four deterministic scenarios per mechanism: normal delivery; connection closes before receiver commit; receiver commits then closes without a response; success arrives but local acknowledgement is skipped. Reopening the disk outbox and retrying tests effect multiplicities and exact payloads including null, multiline text and a Unicode separator. The manual oracle also checks first-cut effect/pending counts and transport outcome. Controls: same key reuses its receipt, changed payload under that key returns 409 without mutation, distinct keys with identical payload cause two effects, empty queues send no requests.
+
+Only if every oracle passes, the baseline delivers exactly one effect, and client-only approaches duplicate or lose an effect, emit `reject_client_only_exactly_once`; otherwise `no_signal`. This falsifies the scoped candidate advantage, not proposes another retry wrapper. The updated selfcheck has 23 tests, including real disconnect cases; the isolated-release consumer also invokes the command. Final acceptance measurements are recorded by the iteration runner; historical 22-test figures above apply to their named iterations.
+
+Limits: sequential single-writer requests, synthetic cooperative receiver, transaction-local effects and controlled connection closes. Skipped acknowledgement models a cut, not an actual process kill or power failure. No arbitrary external side-effect transaction, concurrency, real application integration, blind evaluation, demand or breakthrough claim. Real-corpus measurements above remain unchanged and scoped; no fresh public collection this iteration. No private input or sibling module required.
+
+Observed: all twelve mechanism/scenario oracles and extra controls passed. The cooperating baseline produced exactly one effect in all four scenarios. Post-response local acknowledgement produced two effects after response loss and after skipped local acknowledgement; pre-send acknowledgement lost the effect on pre-commit disconnect. Decision: `reject_client_only_exactly_once`. Workspace and exact isolated release selfchecks each passed 23/23 (10.059 and 9.772 seconds in the recorded execution); ten entry/module files compiled. The seventeen-file isolated bundle stayed unchanged and produced identical probe JSON. An existing SQLite ResourceWarning appeared in the isolated suite without test failure; no claim of repairing that unrelated warning or the historical supervisor failure.

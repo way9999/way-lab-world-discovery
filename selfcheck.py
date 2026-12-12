@@ -320,11 +320,38 @@ class Checks(unittest.TestCase):
             self.assertEqual(cases[identifier]["rankings"]["all_terms"], [])
         self.assertEqual(result["decision"], "reject_all_terms_as_general_replacement")
 
+    def test_offline_retry_real_disconnects_and_receiver_key_contract(self):
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code = project.main(["falsify-offline-retry"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertTrue(all(result["checks"].values()), result["checks"])
+        self.assertEqual(result["decision"], "reject_client_only_exactly_once")
+        cases = {(case["method"], case["id"]): case for case in result["cases"]}
+        for method in ("baseline", "post_ack", "pre_ack"):
+            for identifier in ("normal", "before-commit", "lost-response", "before-local-ack"):
+                case = cases[method, identifier]
+                with self.subTest(method=method, case=identifier):
+                    self.assertEqual(case["first"], case["expected_first"])
+                    self.assertEqual(case["effects"], case["expected_effects"])
+                    self.assertEqual(case["pending"], [])
+                    self.assertTrue(all(case["checks"].values()), case)
+        self.assertEqual(len(cases["post_ack", "lost-response"]["effects"]), 2)
+        self.assertEqual(len(cases["post_ack", "before-local-ack"]["effects"]), 2)
+        self.assertEqual(cases["pre_ack", "before-commit"]["effects"], [])
+        for identifier in ("normal", "before-commit", "lost-response", "before-local-ack"):
+            self.assertEqual(len(cases["baseline", identifier]["effects"]), 1)
+        self.assertEqual(result["replay"]["initial"], result["replay"]["repeated"])
+        self.assertEqual(result["replay"]["conflict"], [409, {"error": "key_conflict"}])
+        self.assertEqual(len(result["replay"]["after_conflict"]), 1)
+        self.assertEqual(len(result["replay"]["after_distinct"]), 2)
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.root / "release"
         isolated.mkdir()
         source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py"):
+        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py", "offline_retry.py"):
             shutil.copyfile(source / name, isolated / name)
         shutil.copytree(source / "fixtures", isolated / "fixtures")
         def run(*args):
@@ -340,6 +367,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("falsify-aggregation")["decision"], "reject_generic_benchmark_verifier")
         self.assertEqual(run("falsify-history")["decision"], "reject_append_only_ledger_necessity")
         self.assertEqual(run("falsify-retrieval")["decision"], "reject_all_terms_as_general_replacement")
+        self.assertEqual(run("falsify-offline-retry")["decision"], "reject_client_only_exactly_once")
 
 
 if __name__ == "__main__":

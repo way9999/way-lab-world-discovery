@@ -1,0 +1,14 @@
+{
+  "oracle": "Manually enumerated effect payload multiplicities and pending-row counts; not derived from HTTP status or implementation output.",
+  "operation": {"key": "synthetic-edit-1", "payload": {"text": "offline\nlesson \u2028 note", "grade": null}},
+  "cases": [
+    {"id":"normal", "cut":"none", "first":{"baseline":[1,0,"ok"],"post_ack":[1,0,"ok"],"pre_ack":[1,0,"ok"]}, "final":{"baseline":1,"post_ack":1,"pre_ack":1}},
+    {"id":"before-commit", "cut":"before_commit", "first":{"baseline":[0,1,"disconnected"],"post_ack":[0,1,"disconnected"],"pre_ack":[0,0,"disconnected"]}, "final":{"baseline":1,"post_ack":1,"pre_ack":0}},
+    {"id":"lost-response", "cut":"after_commit", "first":{"baseline":[1,1,"disconnected"],"post_ack":[1,1,"disconnected"],"pre_ack":[1,0,"disconnected"]}, "final":{"baseline":1,"post_ack":2,"pre_ack":1}},
+    {"id":"before-local-ack", "cut":"after_response", "first":{"baseline":[1,1,"ack_skipped"],"post_ack":[1,1,"ack_skipped"],"pre_ack":[1,0,"ack_skipped"]}, "final":{"baseline":1,"post_ack":2,"pre_ack":1}}
+  ],
+  "intended_effects": 1,
+  "final_pending": 0,
+  "distinct_keys_effects": 2,
+  "conflict_status": 409
+}

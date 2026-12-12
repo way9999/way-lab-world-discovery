@@ -16,6 +16,7 @@ from roundtrip import falsify
 from aggregation import falsify as falsify_aggregation
 from history import falsify as falsify_history
 from retrieval_probe import falsify as falsify_retrieval
+from offline_retry import falsify as falsify_offline_retry
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -117,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("falsify-aggregation", help="run a synthetic SQLite aggregation/oracle falsifier")
     commands.add_parser("falsify-history", help="compare synthetic histories through real process crashes")
     commands.add_parser("falsify-retrieval", help="compare lexical retrieval with explicit synthetic relevance judgments")
+    commands.add_parser("falsify-offline-retry", help="test client-only delivery through real loopback response loss")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -137,6 +139,8 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify_history()
         elif args.command == "falsify-retrieval":
             result = falsify_retrieval(retrieve)
+        elif args.command == "falsify-offline-retry":
+            result = falsify_offline_retry()
         else:
             safe_output(args.out)
             result = example(args.out)
