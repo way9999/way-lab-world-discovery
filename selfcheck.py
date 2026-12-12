@@ -302,11 +302,29 @@ class Checks(unittest.TestCase):
             self.assertEqual(case["actual_after_crash"], case["expected_after_crash"])
             self.assertEqual(case["actual_after_continuation"], case["expected_after_continuation"])
 
+    def test_retrieval_oracle_abstention_and_partial_vocabulary(self):
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code = project.main(["falsify-retrieval"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertTrue(all(result["checks"].values()), result["checks"])
+        cases = {case["id"]: case for case in result["cases"]}
+        # Consumer-relevant partial vocabulary must remain visible as a cost,
+        # even when strict eligibility improves abstention on concept mixtures.
+        partial = cases["partial-vocabulary"]["rankings"]
+        self.assertIn("experiment-guide", partial["fts5"])
+        self.assertNotIn("experiment-guide", partial["all_terms"])
+        for identifier in ("cross-education", "cross-portability", "cross-science"):
+            self.assertTrue(cases[identifier]["rankings"]["fts5"])
+            self.assertEqual(cases[identifier]["rankings"]["all_terms"], [])
+        self.assertEqual(result["decision"], "reject_all_terms_as_general_replacement")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.root / "release"
         isolated.mkdir()
         source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py"):
+        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py"):
             shutil.copyfile(source / name, isolated / name)
         shutil.copytree(source / "fixtures", isolated / "fixtures")
         def run(*args):
@@ -321,6 +339,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("falsify-portability")["decision"], "reject_generic_converter")
         self.assertEqual(run("falsify-aggregation")["decision"], "reject_generic_benchmark_verifier")
         self.assertEqual(run("falsify-history")["decision"], "reject_append_only_ledger_necessity")
+        self.assertEqual(run("falsify-retrieval")["decision"], "reject_all_terms_as_general_replacement")
 
 
 if __name__ == "__main__":

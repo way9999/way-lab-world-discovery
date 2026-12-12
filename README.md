@@ -14,8 +14,9 @@ python project.py retrieve --catalog demo/catalog.json --query "offline archive"
 python project.py falsify-portability
 python project.py falsify-aggregation
 python project.py falsify-history
+python project.py falsify-retrieval
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py history.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -54,7 +55,7 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 21 offline tests. Two history regressions cover reverse arrivals, exact replay, conflicting IDs and five actual child-process terminations with continuation. The release check runs the suite in the workspace and from an exact copied directory in isolated interpreter mode. Existing checks cover deduplication/order, null bodies, PR exclusion, hostile evidence labels, provenance tampering, traversal, input sealing, retrieval, collection, failure exits, CSV recovery and SQLite aggregation. Eight entry/module files are compiled. Mock HTTP does not certify live connectivity. Input and private-capture hashes are compared before/after. Publication remains the supervisor's responsibility.
+`selfcheck.py` has 22 offline tests. Two history regressions cover reverse arrivals, exact replay, conflicting IDs and five actual child-process terminations with continuation. The retrieval regression preserves the partial-vocabulary recall cost as well as improved abstention. Release acceptance runs the suite in the workspace and from an exact copied directory in isolated interpreter mode. Existing checks cover deduplication/order, null bodies, PR exclusion, hostile evidence labels, provenance tampering, traversal, input sealing, retrieval, collection, failure exits, CSV recovery and SQLite aggregation. Nine entry/module files are compiled. Mock HTTP does not certify live connectivity. Input and private-capture hashes are compared before/after. Publication remains the supervisor's responsibility.
 
 ## Reproducible portability falsifier
 
@@ -89,3 +90,19 @@ Measured scope: three synthetic runs including null/empty feedback, multiline Un
 The pre-registered decision is `reject_append_only_ledger_necessity` only when every baseline and candidate check passes; otherwise the output investigates a baseline limitation or returns `no_signal`. The strongest configured baseline already meets this task, so no new ledger product is justified. Output includes each actual/expected history, crash exit code and checks. The synthetic probe does not validate demand or independently reproduce a classroom issue.
 
 Limits: real process termination, not hardware power failure, directory-fsync durability, concurrent writers, arbitrary disk corruption, performance at scale or universal store correctness. No issue-supplied code, accounts, network or external services are involved.
+
+### Updated copied-auditor challenge
+
+A later private challenge loaded an updated copied auditor, using 119 independent synthetic cases: 54 valid and 65 corrupt, including 40 fixed-seed exact/absent-quote pairs. Observed false positives: 44/54 (six deterministic Unicode framing cases and 38 random valid quotations); missed corruptions: 2/65 (unbound metadata and an invalid URL port); crashes: zero. All 40 random corruptions were detected. All cases exercised the API; ten representative cases also exercised the actual CLI. JSONL record framing and quoted-file line framing were independently checked against LF-delimited bytes, not the target's Unicode splitlines behavior.
+
+Four observed categories: valid JSON strings split at Unicode separators; exact quotations split at Unicode/control separators; substituted unbound metadata marked complete; nonnumeric HTTP(S) port accepted. Previously reported NUL/oversized-locator/blob-alias cases were rejected correctly in this copy; a deeply nested valid unused JSON field passed. One initial CLI-heavy harness execution timed out; the completed run retained full API coverage with representative CLI checks. The target tree and its 175 manifest entries remained unchanged. These are copied-target results, not defects or accuracy measurements of this release, demand evidence, truth certification or a breakthrough. Target code, real captures and private reproduction data remain excluded from this bundle.
+
+## Synthetic retrieval oracle and falsifier
+
+`python project.py falsify-retrieval` compares overlap, conventional BM25, SQLite FTS5 and an all-query-terms eligibility candidate. `fixtures/retrieval.json` supplies eight fictional documents and twelve manually specified judgments: eight answerable queries (nine relevant document judgments) and four no-answer queries. IDs are the oracle, not scores. This designed set is not held-out data, independent user relevance or demand validation. No ranker weights were tuned on it.
+
+The strongest executable baseline is ordinary FTS5, literal quoted tokens joined with OR, unicode61 with diacritic removal disabled, BM25 and ID tie-break. FTS5 must be available in Python's SQLite; absence fails explicitly, with no fallback. The candidate changes eligibility, requiring every distinct query token in one document before BM25 ordering. Prediction: better abstention for unrelated concept mixtures but potential loss of relevant partial-vocabulary documents. Reject as a general replacement if any relevant document is lost relative to FTS5 or abstention does not improve. Otherwise retain only a scoped hypothesis, never a product or breakthrough claim.
+
+Observed: overlap, BM25 and FTS5 each recovered 9/9 relevant judgments and correctly abstained on 1/4 no-answer cases. Strict eligibility recovered 8/9 and correctly abstained on 4/4. `experiment-guide` is relevant to `repeatable experiment` but lacks one literal word. All implemented invariants passed and the command emitted `reject_all_terms_as_general_replacement`. Output includes per-case rankings/hits, denominators, fixture SHA-256 and SQLite version; it exercises empty/punctuation/no-match queries, catalog reversal (including FTS insertion order), result bounds and a literal positive control. No issue bodies, real accounts, private catalog or third-party source code are bundled.
+
+The 22-test selfcheck passed both in the workspace and from an exact isolated copy; all nine workspace entry/module files compiled. These checks establish the exercised behavior only, not universal ranking quality or demand. Next evidence should be caller-supplied judgments withheld from mechanism design, not more rules tailored to this synthetic set.

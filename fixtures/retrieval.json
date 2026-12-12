@@ -1,0 +1,28 @@
+{
+  "synthetic": true,
+  "oracle": "Manually assigned task relevance IDs, independent of ranking; designed, not held-out or user demand.",
+  "catalog": [
+    {"id": "offline-notes", "text": "offline archive notes export"},
+    {"id": "csv-schema", "text": "csv schema export null"},
+    {"id": "seed-ledger", "text": "random seed experiment repeatable"},
+    {"id": "keyboard-lesson", "text": "keyboard lesson focus"},
+    {"id": "grade-history", "text": "grading feedback history"},
+    {"id": "queue-recovery", "text": "sqlite queue lease recovery"},
+    {"id": "experiment-guide", "text": "experiment protocol archive"},
+    {"id": "cafe-notes", "text": "café notes unicode"}
+  ],
+  "cases": [
+    {"id": "offline", "query": "offline archive", "relevant": ["offline-notes"]},
+    {"id": "null", "query": "csv null", "relevant": ["csv-schema"]},
+    {"id": "seed", "query": "random seed", "relevant": ["seed-ledger"]},
+    {"id": "focus", "query": "keyboard focus", "relevant": ["keyboard-lesson"]},
+    {"id": "history", "query": "grading history", "relevant": ["grade-history"]},
+    {"id": "lease", "query": "sqlite lease", "relevant": ["queue-recovery"]},
+    {"id": "unicode", "query": "café", "relevant": ["cafe-notes"]},
+    {"id": "partial-vocabulary", "query": "repeatable experiment", "relevant": ["seed-ledger", "experiment-guide"]},
+    {"id": "cross-education", "query": "offline grading", "relevant": []},
+    {"id": "cross-portability", "query": "keyboard csv", "relevant": []},
+    {"id": "cross-science", "query": "seed queue", "relevant": []},
+    {"id": "absent", "query": "quantum compiler", "relevant": []}
+  ]
+}
