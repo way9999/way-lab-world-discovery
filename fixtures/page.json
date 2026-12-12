@@ -1,0 +1,23 @@
+{
+  "domain": "portability",
+  "query": "synthetic offline export",
+  "captured_at": "2026-01-01T00:00:00+00:00",
+  "synthetic": true,
+  "response": {
+    "total_count": 1,
+    "incomplete_results": false,
+    "items": [
+      {
+        "id": 1001,
+        "repository_url": "https://api.github.com/repos/synthetic-fixture/offline-demo",
+        "html_url": "https://github.com/synthetic-fixture/offline-demo/issues/1",
+        "number": 1,
+        "title": "Synthetic offline archive example; not a real report",
+        "state": "open",
+        "body": "Fictional fixture. Export a lesson without network access.",
+        "updated_at": "2026-01-01T00:00:00Z",
+        "comments": 0
+      }
+    ]
+  }
+}

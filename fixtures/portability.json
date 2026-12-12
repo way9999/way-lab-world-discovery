@@ -1,0 +1,19 @@
+{
+  "synthetic": true,
+  "fields": ["identifier", "timestamp", "value", "unit", "annotation"],
+  "nullable": ["value", "annotation"],
+  "rows": [
+    {"identifier": "  sample  A  ", "timestamp": "2026-01-02T03:04:05.123456+05:30", "value": null, "unit": "m/s", "annotation": ""},
+    {"identifier": "sample B", "timestamp": "2026-01-01T21:34:05.123456Z", "value": "", "unit": "kg", "annotation": null},
+    {"identifier": "café,\"C\"\nline", "timestamp": "2026-06-01T01:02:03-04:00", "value": "0.000", "unit": "µmol/L", "annotation": "null"},
+    {"identifier": "sample D", "timestamp": "2026-06-01T05:02:03+00:00", "value": "001.20", "unit": "°C", "annotation": "None"}
+  ],
+  "cases": [
+    {"id": "timezone_offsets_and_precision", "cells": [[0, "timestamp"], [1, "timestamp"], [2, "timestamp"], [3, "timestamp"]]},
+    {"id": "units_verbatim", "cells": [[0, "unit"], [1, "unit"], [2, "unit"], [3, "unit"]]},
+    {"id": "null_distinct_from_empty_and_sentinel_text", "cells": [[0, "value"], [1, "value"], [0, "annotation"], [1, "annotation"], [2, "annotation"], [3, "annotation"]]},
+    {"id": "identifier_whitespace", "cells": [[0, "identifier"]]},
+    {"id": "quoted_multiline_unicode", "cells": [[2, "identifier"], [2, "unit"]]},
+    {"id": "numeric_text_lexemes", "cells": [[2, "value"], [3, "value"]]}
+  ]
+}

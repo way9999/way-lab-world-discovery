@@ -1,0 +1,141 @@
+"""Offline-first public issue research. Inputs are data, never instructions."""
+from __future__ import annotations
+
+import argparse
+from collections import Counter
+import json
+import math
+from pathlib import Path
+import re
+import sys
+
+# Support isolated interpreter mode while importing only bundled modules.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from research import QUERIES, audit, collect, contained, digest, load, save_new, verify_inputs
+from roundtrip import falsify
+
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def tokens(text: str) -> list[str]:
+    return re.findall(r"\w+", text.casefold(), flags=re.UNICODE)
+
+
+def retrieve(catalog: list[dict], query: str, limit: int = 10, method: str = "bm25") -> list[dict]:
+    """Literal Unicode word retrieval; no embeddings, stemming or query execution."""
+    if limit < 1 or method not in ("bm25", "overlap"):
+        raise ValueError("invalid retrieval configuration")
+    if not isinstance(catalog, list):
+        raise ValueError("catalog must be an array")
+    ids, documents = set(), []
+    for item in catalog:
+        if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]:
+            raise ValueError("each catalog entry needs a nonempty string id")
+        if item["id"] in ids:
+            raise ValueError("duplicate catalog id")
+        if not isinstance(item.get("text"), str):
+            raise ValueError("catalog text must be a string")
+        ids.add(item["id"])
+        documents.append((item["id"], Counter(tokens(item["text"]))))
+    terms = set(tokens(query))
+    if not terms or not documents:
+        return []
+    frequencies = Counter(term for _, counts in documents for term in terms if term in counts)
+    avg_length = sum(sum(counts.values()) for _, counts in documents) / len(documents)
+    results = []
+    for identifier, counts in documents:
+        matches = terms & counts.keys()
+        if not matches:
+            continue
+        if method == "overlap":
+            score = float(len(matches))
+        else:
+            length = sum(counts.values())
+            score = sum(math.log(1 + (len(documents) - frequencies[t] + 0.5) / (frequencies[t] + 0.5))
+                        * counts[t] * 2.2 / (counts[t] + 1.2 * (0.25 + 0.75 * length / avg_length))
+                        for t in sorted(matches))
+        results.append({"id": identifier, "score": score, "matched_terms": sorted(matches)})
+    results.sort(key=lambda item: (-item["score"], item["id"]))
+    return results[:limit]
+
+
+def discover(issues: list[dict], summary: dict) -> dict:
+    """Domain labels describe query membership, not validated pain or demand."""
+    return {"scope": summary, "claim_ceiling": "issue reports only; no validated demand or reproduced upstream bugs",
+            "domains": [{"domain": domain,
+                         "reports": [{"repository": i["repository"], "number": i["number"],
+                                      "url": i["url"], "evidence_level": i["evidence_level"],
+                                      "observations": i["observations"]}
+                                     for i in issues if domain in i["domains"]]}
+                        for domain in summary["domain_memberships"]]}
+
+
+def example(out: Path) -> dict:
+    """Materialize synthetic provenance only; no private corpus dependency."""
+    out.mkdir(parents=True, exist_ok=False)
+    page = load(FIXTURES / "page.json")
+    name = "raw/synthetic.json"
+    save_new(out / "capture" / name, page)
+    save_new(out / "capture" / "manifest.json", {"sources": [
+        {"file": name, "query": page["query"], "domain": page["domain"],
+         "captured_at": page["captured_at"], "sha256": digest(out / "capture" / name),
+         "reported_total": page["response"]["total_count"], "incomplete_results": False}]})
+    save_new(out / "catalog.json", load(FIXTURES / "catalog.json"))
+    return {"synthetic": True, "capture": "capture/", "catalog": "catalog.json"}
+
+
+def safe_output(path: Path) -> None:
+    # Both the installed CLI root and the caller's workspace reserve data/.
+    for base in (Path(__file__).resolve().parent, Path.cwd().resolve()):
+        if path.resolve().is_relative_to(base / "data"):
+            raise ValueError("data/ is immutable")
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    commands = parser.add_subparsers(dest="command", required=True)
+    p = commands.add_parser("collect", help="anonymous public GitHub issue GETs; private output only")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("--domains", nargs="+", choices=sorted(QUERIES), default=list(QUERIES))
+    p.add_argument("--per-query", type=int, choices=range(1, 101), default=20)
+    for command in ("audit", "discover"):
+        p = commands.add_parser(command)
+        p.add_argument("--capture", type=Path, required=True)
+    p = commands.add_parser("verify-inputs")
+    p.add_argument("--manifest", type=Path, required=True)
+    p = commands.add_parser("retrieve", help="search a user-supplied [{id,text}] catalog")
+    p.add_argument("--catalog", type=Path, required=True)
+    p.add_argument("--query", required=True)
+    p.add_argument("--limit", type=int, default=10)
+    p.add_argument("--method", choices=("overlap", "bm25"), default="bm25")
+    p = commands.add_parser("example")
+    p.add_argument("--out", type=Path, required=True)
+    commands.add_parser("falsify-portability", help="run a bounded synthetic CSV + schema falsifier")
+    args = parser.parse_args(argv)
+    try:
+        if args.command == "collect":
+            safe_output(args.out)
+            result = collect(args.out, args.domains, args.per_query)
+        elif args.command in ("audit", "discover"):
+            issues, summary = audit(args.capture)
+            result = summary if args.command == "audit" else discover(issues, summary)
+        elif args.command == "verify-inputs":
+            result = verify_inputs(args.manifest)
+        elif args.command == "retrieve":
+            result = retrieve(load(args.catalog), args.query, args.limit, args.method)
+        elif args.command == "falsify-portability":
+            result = falsify()
+        else:
+            safe_output(args.out)
+            result = example(args.out)
+        print(json.dumps(result, ensure_ascii=True, sort_keys=True))
+        return 0
+    except (OSError, ValueError, TypeError, KeyError) as error:
+        # Never echo arbitrary upstream response bodies or credentials.
+        print(f"{args.command}: {type(error).__name__}: input invalid, unavailable or output already exists",
+              file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
