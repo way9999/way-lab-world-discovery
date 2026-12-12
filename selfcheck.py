@@ -25,6 +25,7 @@ import feedback_gate
 import archive_identity
 import timeout_cohort
 import causal_edit
+import cjk_substring
 
 
 class Checks(unittest.TestCase):
@@ -608,6 +609,35 @@ class Checks(unittest.TestCase):
             self.assertEqual(row["after"], {"title": {"value": "新\n题\u2028", "revision": 1},
                                              "note": {"value": None, "revision": 1}})
 
+    def test_cjk_literal_oracles_short_queries_and_unordered_grams(self):
+        result = self.isolated_run("falsify-cjk-substrings")
+        self.assertEqual(result["decision"], "reject_ngram_bag_as_literal_substring")
+        self.assertTrue(all(result["checks"].values()), result)
+        self.assertEqual(result["query_count"], 16)
+        rows = {row["id"]: row for row in result["cases"]}
+        for row in rows.values():
+            for method in ("instr", "window_receipt", "trigram_fallback"):
+                self.assertEqual(row["actual"][method], row["expected"])
+        self.assertEqual(rows["separated-reordered"]["actual"]["bigram_bag"],
+                         ["literal", "reordered", "split"])
+        self.assertEqual(rows["multiplicity"]["actual"]["bigram_bag"], ["repeat"])
+        self.assertEqual(rows["chinese-short"]["actual"]["raw_trigram"], [])
+        self.assertEqual(rows["literal-quote"]["actual"]["trigram_fallback"], ["punctuation"])
+        self.assertEqual(rows["literal-percent"]["actual"]["trigram_fallback"], ["punctuation"])
+        self.assertEqual(rows["composed"]["actual"]["instr"], ["composed"])
+        self.assertEqual(rows["decomposed"]["actual"]["instr"], ["decomposed"])
+
+    def test_cjk_wrong_manual_oracle_cannot_claim_rejection(self):
+        fixture = research.load(cjk_substring.FIXTURE)
+        fixture["queries"][0]["expected"] = []
+        result = cjk_substring.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_cjk_substrings", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-cjk-substrings"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -654,6 +684,7 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-archive")["decision"], "reject_new_archive_wrapper_necessity")
         self.assertEqual(run("falsify-timeouts")["decision"], "reject_success_only_as_full_cohort_comparison")
         self.assertEqual(run("falsify-causal-edits")["decision"], "reject_content_hash_as_causal_version")
+        self.assertEqual(run("falsify-cjk-substrings")["decision"], "reject_ngram_bag_as_literal_substring")
 
 
 if __name__ == "__main__":

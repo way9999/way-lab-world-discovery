@@ -1,0 +1,33 @@
+{
+  "synthetic": true,
+  "catalog": [
+    {"id":"cn","text":"离线保存课堂笔记"},
+    {"id":"jp","text":"授業の記録を保存する"},
+    {"id":"kr","text":"수업기록을저장한다"},
+    {"id":"split","text":"甲乙 / 乙丙"},
+    {"id":"reordered","text":"乙丙 / 甲乙"},
+    {"id":"literal","text":"甲乙丙"},
+    {"id":"repeat","text":"哈哈"},
+    {"id":"composed","text":"café"},
+    {"id":"decomposed","text":"café"},
+    {"id":"punctuation","text":"甲\"乙%_丙"}
+  ],
+  "queries": [
+    {"id":"chinese-short","query":"离线","expected":["cn"]},
+    {"id":"single-character","query":"课","expected":["cn"]},
+    {"id":"chinese-long","query":"保存课堂","expected":["cn"]},
+    {"id":"japanese","query":"記録を","expected":["jp"]},
+    {"id":"korean","query":"기록을","expected":["kr"]},
+    {"id":"korean-short","query":"수업","expected":["kr"]},
+    {"id":"separated-reordered","query":"甲乙丙","expected":["literal"]},
+    {"id":"multiplicity","query":"哈哈哈","expected":[]},
+    {"id":"composed","query":"café","expected":["composed"]},
+    {"id":"decomposed","query":"café","expected":["decomposed"]},
+    {"id":"literal-quote","query":"甲\"乙","expected":["punctuation"]},
+    {"id":"literal-percent","query":"%","expected":["punctuation"]},
+    {"id":"literal-underscore","query":"_","expected":["punctuation"]},
+    {"id":"case-sensitive","query":"CAFÉ","expected":[]},
+    {"id":"empty","query":"","expected":[]},
+    {"id":"absent","query":"不存在","expected":[]}
+  ]
+}

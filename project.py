@@ -24,6 +24,7 @@ from feedback_gate import falsify as falsify_feedback
 from archive_identity import falsify as falsify_archive
 from timeout_cohort import falsify as falsify_timeouts
 from causal_edit import falsify as falsify_causal_edits
+from cjk_substring import falsify as falsify_cjk_substrings
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -133,6 +134,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("falsify-archive", help="compare synthetic ZIP payload hashes with exact logical record recovery")
     commands.add_parser("falsify-timeouts", help="compare synthetic success-only latency with planned-cohort outcome oracles")
     commands.add_parser("falsify-causal-edits", help="compare synthetic content hashes with causal read-set revisions")
+    commands.add_parser("falsify-cjk-substrings", help="compare synthetic literal CJK substrings with existing SQLite and ngram bags")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -172,6 +174,8 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify_timeouts()
         elif args.command == "falsify-causal-edits":
             result = falsify_causal_edits()
+        elif args.command == "falsify-cjk-substrings":
+            result = falsify_cjk_substrings()
         else:
             safe_output(args.out)
             result = example(args.out)
@@ -182,6 +186,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["decision"] == "reject_success_only_as_full_cohort_comparison" else 1
         if args.command == "falsify-causal-edits":
             return 0 if result["decision"] == "reject_content_hash_as_causal_version" else 1
+        if args.command == "falsify-cjk-substrings":
+            return 0 if result["decision"] == "reject_ngram_bag_as_literal_substring" else 1
         return 1 if args.command in ("census", "falsify-census") and not result["matches"] else 0
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Never echo arbitrary upstream response bodies or credentials.

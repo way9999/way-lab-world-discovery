@@ -23,6 +23,7 @@ python project.py falsify-feedback
 python project.py falsify-archive
 python project.py falsify-timeouts
 python project.py falsify-causal-edits
+python project.py falsify-cjk-substrings
 python selfcheck.py
 python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py timeout_cohort.py causal_edit.py selfcheck.py
 ```
@@ -277,4 +278,16 @@ Ordinary required-field schema validation is the strongest baseline. Presence-ta
 The latest private research iteration compared one existing accessibility report against three official axe-core 4.10 rule pages: [landmark-one-main](https://dequeuniversity.com/rules/axe/4.10/landmark-one-main), [page-has-heading-one](https://dequeuniversity.com/rules/axe/4.10/page-has-heading-one), and [region](https://dequeuniversity.com/rules/axe/4.10/region). All three requested static checks are directly documented existing best-practice rules. The source itself named these rules. The scoped decision is `reject_duplicate_static_landmark_scanner`: another scanner for these same predicates has no demonstrated missing capability. Configure the existing best-practice rules before comparing alternatives.
 
 This is documentation overlap, not an axe execution, upstream reproduction, version-parity result, WCAG compliance judgment or demand validation. Executed axe/browser/screen-reader runs in this comparison: zero. Static landmark coverage does not imply correct keyboard focus across transitions; that different task remains unvalidated without caller-owned fixtures and runtime traces. No new tool or world was created. Private raw documentation, provenance and real report references are not distributed. The 35 existing synthetic consumer checks, useful offline CLI, MIT license and real-corpus scope above remain unchanged; synthetic fixtures do not validate demand.
+
+## Copied-auditor contract recheck (iteration 28)
+
+The current private challenge rechecks required-field presence against explicit null and adds independent byte-enumerated LF/CRLF range cases: inline excerpts, exact multiline quotations, offset multiline quotations and insufficient locator ranges. Designed cases use a fixed seed; outcomes, false positives, missed corruptions, diagnostics and crashes are recorded separately. The target is read-only and is not distributed here. Ordinary schema membership checks and an explicit physical-line protocol remain the strongest baseline; no new auditor product, real-world accuracy, demand or breakthrough follows. All 35 existing consumer checks and the scoped real-corpus measurements above remain; synthetic fixtures do not validate demand.
+
+## Literal CJK substring falsifier
+
+`python project.py falsify-cjk-substrings` compares 16 manually authored synthetic query oracles on ten fictional texts. This is literal, case-sensitive contiguous substring eligibility, **not natural-language relevance or CJK linguistic segmentation**. Empty queries return no IDs. No existing retrieve behavior changes. Ordinary parameterized SQLite instr is the strongest small-catalog baseline; an independent character-window receipt checks exact codepoints. Existing FTS5 trigram(case_sensitive=1), with instr for queries shorter than three characters, is the configured indexed alternative. FTS5 support is required for this probe; unavailable capability fails rather than returning fabricated results.
+
+The unordered-bigram candidate discards adjacency and multiplicity. Separated/reordered grams and repeated-character negatives test that loss, with genuine Chinese/Japanese/Korean matches as controls. Raw trigram MATCH is also measured: the [SQLite documentation](https://www.sqlite.org/fts5.html#the_trigram_tokenizer) explicitly excludes queries shorter than three Unicode characters. Other cases cover quotes, literal percent/underscore, composed/decomposed Unicode, case, empty and absent queries. Reverse input order must preserve results. A deliberately wrong manual oracle must produce no_signal and CLI exit 1.
+
+Only complete baseline/receipt/configured-trigram agreement plus the specified bag false positives and short-query index misses emits `reject_ngram_bag_as_literal_substring` (exit 0); otherwise no_signal (exit 1). Output includes all actual/expected IDs, exact-query counts and denominators, SQLite version and fixture SHA-256. Baseline-equivalent existing mechanisms kill a new wrapper opportunity, not the need for natural-query retrieval. No language understanding, performance, external judgments, upstream reproduction, demand or breakthrough claim. The scoped private real-corpus measurements above remain unchanged; synthetic fixtures do not validate demand. The default selfcheck retains its previous 35 tests and adds two consumer edge-case regressions. No real issue bodies or account references are bundled.
 
