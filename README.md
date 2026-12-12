@@ -1,6 +1,6 @@
 # World Discovery
 
-Status: executable CLI with 39 synthetic consumer checks; latest falsifier compares complete attempt histories with last-result-only clean-run claims. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
+Status: executable CLI with 39 synthetic consumer checks. Latest private opportunity veto distinguishes official-test replacement from trusted grade authority using public documentation; the latest executable CLI falsifier compares complete attempt histories with last-result-only clean-run claims. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
 
 ## Quick start
 
@@ -337,4 +337,21 @@ The strongest baseline is source-level explicit ASCII transport grammar, ordinar
 Checks cover fail/pass, crash/pass, ordinal gaps, exhausted attempts, empty input, Unicode IDs, reverse arrival, ten invalid-input categories and a wrong oracle that must yield no_signal and CLI exit 1. Only all declared checks permit `reject_last_result_as_clean_evidence`. Ordinary SQL matching the consumer receipt kills new-wrapper necessity; no new world. Existing runners can retain flaky/failure records; this is not a missing native capability claim.
 
 Scope: designed attempt summaries, not a runner, real crash, scheduler, probability estimate, upstream reproduction, root-cause repair, demand or breakthrough. Synthetic cases do not validate real workflows. Real-corpus scope above is unchanged; no new issue collection. The release contains original code, MIT and tiny synthetic fixtures, not real reports, accounts or private logs. Actual results are recorded by private iteration checks, not inferred from fixture expectations.
+
+
+## Metadata presence versus projected nulls (iteration 36)
+
+A private read-only copied-auditor challenge pairs explicit null with deleted repository projection fields, tests a README envelope cited as metadata, and preserves the documented missing-license-to-null default. An independent membership oracle precedes value equality; physical-LF byte quotation, source substitution, deletion, duplicate identifiers, hashes and repaired encoding boundaries remain controls. Fixed-seed pairs, representative actual CLI calls and relocated replay measure only exercised synthetic behavior. False positives, missed corruptions, diagnostics and crashes have separate counts in private results.
+
+The strongest baseline is ordinary field presence and source-shape checks followed by exact comparison. Presence-tagged receipts and consumer-owned eligibility alter mechanism coordinates, but add no demonstrated product value when that baseline suffices. No new world, upstream reproduction, demand, authenticity or truth claim. The working release retains all 39 consumer checks, full MIT license and tiny synthetic fixtures. Real-corpus scope above is unchanged; no new collection, accounts or publishing. Copied targets, private mutation archives and real issue bodies are not distributed.
+
+## Education grading: test integrity does not establish result authority
+
+A private documentation falsifier compares an official-test-copy integration with teacher-owned grade acceptance. Correct reference-test bytes and a well-formed score file do not, by themselves, identify a trustworthy result producer. The strongest baseline combines teacher-controlled reference tests and submission/version binding with manual review or a separately administered disposable grading boundary. No such execution boundary was implemented or security-certified here.
+
+Official [Actions security guidance](https://docs.github.com/en/actions/reference/security/secure-use) warns that workflow jobs can compromise one another and that artifacts from other workflows need caution. Its hosted ephemeral-environment description does not authenticate grades within the same job. The current [Classroom documentation](https://docs.github.com/en/education/manage-coursework-with-github-classroom) states the service closed on August 28, 2026; this is a documentation observation, not a service-availability test. Do not treat historical grading instructions as a verified live alternative.
+
+The private veto requires six fixed documentation spans plus a hash-checked source limitation; eleven synthetic gates cover missing excerpts and invalid provenance. `reject_official_tests_as_grade_authentication` only rejects an unsupported sufficiency claim. These controls are not exploit, sandbox, grading, demand or breakthrough evidence. Student-code, account, live-runner and grade executions are zero. Independent teacher-owned grading remains on hold without sealed tasks, outcome oracles and an authorized safe execution boundary; no new world or runner is proposed.
+
+The release still contains the working commands above, all 39 consumer checks, original code, full MIT license and tiny synthetic fixtures. Real-corpus measurements retain their stated scope; no new issue collection. Real reports, account names, source captures and the private documentation gate are not included. Actual gate and release check results are recorded in the private iteration artifacts, not inferred from synthetic fixtures.
 
