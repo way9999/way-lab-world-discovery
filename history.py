@@ -119,7 +119,7 @@ def falsify() -> dict:
             store, stage = scenario["store"], scenario["stage"]
             root = base / stage
             _put(root, store, events[0])
-            command = [sys.executable, "-I", "-B", str(Path(__file__).resolve()),
+            command = [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
                        "--crash-worker", store, str(root), stage]
             process = subprocess.run(command, capture_output=True, text=True, timeout=5)
             after = _bytes(root)

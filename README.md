@@ -17,8 +17,11 @@ python project.py falsify-history
 python project.py falsify-retrieval
 python project.py falsify-offline-retry
 python project.py falsify-offline-crash
+python project.py falsify-seeds
+python project.py falsify-census
+python project.py falsify-feedback
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -57,7 +60,7 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 24 offline tests, including response-loss and actual client-process termination checks. History regressions cover reverse arrivals, exact replay, conflicting IDs and five actual child-process terminations with continuation. Retrieval preserves the partial-vocabulary recall cost alongside abstention. Release acceptance executes every test from an exact copied directory in isolated interpreter mode. Other checks cover deduplication/order, null bodies, PR exclusion, hostile evidence labels, provenance tampering, traversal, input sealing, retrieval, collection, failure exits, CSV recovery and SQLite aggregation. Mock collection does not certify live connectivity. Historical measurements below apply only to their named iterations.
+`selfcheck.py` has 29 offline tests, retaining all previous 27 tests and adding current feedback-policy and cached-owner/content regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
 
 ## Reproducible portability falsifier
 
@@ -148,3 +151,62 @@ This advances the earlier skipped-ack model to real client termination/restart, 
 Recovery uses one fresh interpreter for all nine independent databases, opening each from disk without inheriting killed-client memory or connections. This reduces interpreter startup cost without removing any kill boundary or oracle. Full selfcheck coverage can also be run as named unittest groups; no assertion is removed for timing.
 
 The isolated consumer allows 15 seconds per real-loopback or process-crash probe, including interpreter startup; other individual commands keep a five-second deadline. Observed five-second response-loss and history timeouts were test-harness limits, not observed delivery/storage failures. All scenario assertions remain unchanged.
+
+## Copied-auditor raw-URI challenge (iteration 14)
+
+A read-only private challenge tested a later copied evidence auditor, not this release CLI: 84 self-authored synthetic cases, including eight fixed-seed random exact/absent/displaced-quote triples. Observed false positives: 0/31 valid controls; missed corruptions: 6/50 corrupt inputs; crashes: zero; diagnostic-code mismatches: zero. One expected-incomplete metadata case and two 1600-level unused-JSON-field controls passed. Six actual CLI invocations agreed with API JSON and exits. These are designed cases, not real-corpus error rates or demand evidence.
+
+The copied target now honors physical LF lines, preserves bare CR and Unicode separators, and rejects displaced quotations in the exercised cases. The remaining observed mechanism accepts literal NUL, SOH, BS, SO, ESC and DEL in URI paths as structurally complete. U+001F was correctly rejected; all seven percent-encoded controls passed as distinct syntax. Invalid-port and IPv6 controls behaved as expected. Parsing acceptance is not full raw URI grammar validation; no link was fetched. The control-character mechanism overlaps an earlier private finding and is not a novelty claim. Deep JSON controls did not crash; no unobserved depth failure is claimed.
+
+All 175 target manifest entries and the entire target tree stayed unchanged, including no bytecode or runtime databases. Portable replay scripts, synthetic mutation archives and detailed observations stay outside this public bundle. Ordinary explicit framing, character validation and hash binding remain the strongest baseline; consumer-owned byte ranges or parse budgets have no established product advantage here. No new world, upstream reproduction, truth certification, breakthrough or demand validation follows. This release still contains only own code and synthetic fixtures and requires neither the copied auditor nor private data.
+
+## Synthetic task-identity seed falsifier
+
+`python project.py falsify-seeds` uses eight self-authored identities and hand-specified canonical JSON encodings in `fixtures/seeds.json`. Two real Python workers set process hash seeds to 1 and 2; both evaluate forward and reversed scheduling. The strongest baseline is ordinary canonical JSON plus full SHA-256 integer seeds and one stdlib Random per task. A mechanism-distinct candidate directly hashes identity and draw index, removing a mutable cursor. Fixed process hash configuration and persisting complete generated data are existing alternatives; only the former's two configurations are exercised, not a data-store implementation.
+
+Acceptance checks process configuration, finite-fixture identity/seed separation, exact manually specified encodings and per-task output equality across four process/order combinations. Unicode composed/decomposed strings stay distinct; null differs from empty, delimiter-containing fields remain unambiguous, and multiline/whitespace data is preserved. Ablations use process-salted hash seeds, one shared global PRNG, and underscore-concatenated fields. The decision is `reject_addressed_generator_necessity` only if every check passes: the ordinary per-identity baseline already supplies scoped process/order stability. Otherwise it is `no_signal`. Full actual outputs, checks, Python version, process IDs and fixture hash are emitted; no equality between different algorithms is required.
+
+The new selfcheck retains per-case comparisons rather than asserting only exit success. This is a synthetic mechanism falsifier, not an upstream reproduction or evidence of customer demand. Four bounded draws per identity do not establish randomness quality, cryptographic security, seed collision impossibility, cross-runtime/version replay, concurrency performance or a breakthrough. No new world is justified by this comparison. An independent caller's experiment identity and generator-version contract is required before proposing another reproducibility tool.
+
+Existing baseline documentation: [independent Random instances and reproducibility limits](https://docs.python.org/3/library/random.html#notes-on-reproducibility), [process hash configuration](https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED). Documentation was read during this iteration; it is not executable evidence and its current online version is not the measured interpreter version.
+
+All bundled experiment workers and the isolated CLI consumer skip Python site initialization (`-S`); they require only the standard library and bundled modules. Hash-setting workers additionally use safe-path mode (`-P`), not `-I` which would ignore the configuration being tested. Existing process timeouts and crash/oracle assertions are unchanged. This removes unnecessary startup work, not a new recovery guarantee.
+
+The default 25-test selfcheck executes each process-heavy falsifier once from an exact isolated copy and shares that actual process result between its detailed scenario assertions and release assertions. It still kills all nine clients, exercises all disconnect/history cases and starts both hash-configured workers; no oracle or timeout was removed. This avoids rerunning the same expensive experiment twice inside one selfcheck. Results are cached only for the current test class, never persisted or reused across executions.
+
+## Copied-auditor strict-JSON challenge (iteration 16)
+
+A separate read-only private challenge ran 75 independently generated synthetic cases against a copied evidence auditor: 18 valid, 57 corrupt, including eight fixed-seed quote triples. Observed false positives: 0/18; missed corruptions: 16/57; crashes: zero; diagnostic mismatches: one. Six actual CLI calls agreed with API results. Strict JSON constants and independently encoded Decimal comparisons were the oracle, not the target's float decoder. These figures describe only the exercised copy, not this release CLI or real-corpus accuracy.
+
+Nine records containing non-JSON NaN/Infinity constants, two nonfinite metadata projections, three unequal numeric projections collapsed by binary-float rounding/overflow, and two literal URI-control cases were accepted as complete. A NaN projection was rejected with a mismatch diagnostic instead of a syntax diagnostic. Unicode/LF quotation and duplicate-member controls passed in these cases. The target and its snapshot stayed unchanged; no links were visited or truth certified. Reproduction scripts, target code and private corpus remain outside this release. Strict parsing and exact comparison are ordinary baselines, not a new tool or breakthrough. Synthetic bugs do not validate demand. The default workspace selfcheck completed all 25 tests in 27.102 seconds in one observed run after removing duplicate process-probe executions; timing is not a guarantee.
+
+## Independent identity/provenance census
+
+```text
+python project.py census --capture private-capture
+python project.py falsify-census
+```
+
+The census reads a caller-supplied capture; no private corpus is bundled or implicitly loaded. An independent SQLite relation parses repository URL paths without importing the merge/normalization helpers, case-folds repository identities, groups by repository plus issue number, and retains domain/query/time/source/hash observations. It checks the actual audit results and body-free discover output, not just total counts. Output contains aggregate counts, multiplicities, manifest hash and boolean checks, not issue titles, bodies or account references. Exit status is 0 for agreement, 1 for a structured comparison mismatch, and 2 for invalid inputs. This extra independent pass is correctness verification, not a faster audit implementation.
+
+The tiny synthetic fixture has three pages, six raw hits including one PR, five non-PR observations, three issue identities and two repositories. One issue has three observations across two domains; two different repositories both have issue 1. Hand-authored counts and identities are checked independently of SQL and merge. Regressions exercise case folding, reversed pages, dropped observations, conflated repositories, missing discovery reports and capture tampering. Only full agreement plus observed repetition emits `reject_query_votes_as_independent_demand`; this rejects counting query matches as independent demand, not any real need.
+
+The existing private corpus remains the scoped 14-page / 280-hit / 260-identity convenience sample described above; the current census command checks its full identity and provenance relation rather than deriving expected answers from published totals. No new network capture or upstream reproduction. Issue identities are not distinct people, prevalence, authenticity or demand. Standard SQL grouping already provides this integrity mechanism; no new census product or breakthrough is claimed. Obtain independent caller-owned education/accessibility tasks before proposing another workflow tool.
+
+The process-kill probe now overlaps startup/termination of three independent clients at a time, each with its own SQLite files and loopback receiver. All nine exact-boundary kills and fresh-process recovery oracles remain; this reduces sequential interpreter overhead without claiming multiwriter delivery correctness or relaxing timeouts. An initial local default-check timeout is retained separately from final acceptance logs.
+
+Seven cheap release-consumer commands share one fresh isolated interpreter, each still calling the CLI parser/main and retaining its output assertions; process-fault probes remain separate actual executions. This amortizes interpreter startup without increasing any deadline or using cross-run cached results.
+
+## Synthetic feedback eligibility falsifier
+
+```text
+python project.py falsify-feedback
+```
+
+Eight hand-authored static oracles cover before/exactly at/after release, another owner, download disabled, missing annotation, empty annotation and multiline Unicode. Three transitions independently specify outcomes after release revocation, download revocation and release activation. Ordinary parameterized SQLite checks current owner, release time, download flag and annotation presence. A build-time per-owner snapshot freezes that decision; a gated receipt checks current policy and refreshes changed content at each subsequent request. Tests also exercise reordered fixtures, a different requester against an already permitted receipt, updated content and removed content.
+
+The command emits `reject_snapshot_as_live_feedback_authorization` only if all baseline/gated outcomes meet the manual oracle, static snapshots agree initially, both revoked snapshots still disclose, activation remains missing from the old snapshot, and the stale disclosed bytes retain a correct SHA-256. Otherwise it emits `no_signal`. These intentional candidate counterexamples are not production defects. Correct bytes do not confer current authorization. Ordinary SQL already supplies the scoped behavior, so no new receipt product is proposed.
+
+This is synthetic current-policy comparison, not an upstream reproduction, demand validation, real grading integration, PDF delivery, browser test or breakthrough. It cannot erase a learner's previously downloaded bytes and does not promise offline revocation. The existing real-corpus scope remains 14 pages / 280 hits / 260 issue identities; no new network issue collection. The [nbgrader exchange documentation](https://nbgrader.readthedocs.io/en/stable/user_guide/managing_assignment_files.html) explicitly warns that unreleasing assignments cannot remove already downloaded copies; that is documentation evidence, not an executed nbgrader test. No issue bodies or real account references are included here.
+
+Observed in this iteration: all eight static oracles and all three baseline/gated transition outcomes passed. Both revoked snapshots still returned `review` with intact content hashes; the activation snapshot remained null. The CLI emitted `reject_snapshot_as_live_feedback_authorization`. Default workspace and exact isolated release selfchecks each passed 29/29; the copied 25-file release stayed unchanged. These are synthetic mechanism results, not measured user demand or an upstream vulnerability finding.

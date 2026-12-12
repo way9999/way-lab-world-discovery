@@ -18,6 +18,9 @@ from history import falsify as falsify_history
 from retrieval_probe import falsify as falsify_retrieval
 from offline_retry import falsify as falsify_offline_retry
 from offline_crash import falsify as falsify_offline_crash
+from seed_probe import falsify as falsify_seeds
+from census_probe import compare as compare_census, falsify as falsify_census
+from feedback_gate import falsify as falsify_feedback
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -103,7 +106,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--domains", nargs="+", choices=sorted(QUERIES), default=list(QUERIES))
     p.add_argument("--per-query", type=int, choices=range(1, 101), default=20)
-    for command in ("audit", "discover"):
+    for command in ("audit", "discover", "census"):
         p = commands.add_parser(command)
         p.add_argument("--capture", type=Path, required=True)
     p = commands.add_parser("verify-inputs")
@@ -121,14 +124,20 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("falsify-retrieval", help="compare lexical retrieval with explicit synthetic relevance judgments")
     commands.add_parser("falsify-offline-retry", help="test client-only delivery through real loopback response loss")
     commands.add_parser("falsify-offline-crash", help="kill and restart clients at durable delivery boundaries")
+    commands.add_parser("falsify-seeds", help="compare synthetic task identity seeds across real processes and scheduling")
+    commands.add_parser("falsify-census", help="compare query hits with an independent synthetic identity/provenance oracle")
+    commands.add_parser("falsify-feedback", help="compare synthetic current feedback eligibility with stale receipts")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
             safe_output(args.out)
             result = collect(args.out, args.domains, args.per_query)
-        elif args.command in ("audit", "discover"):
+        elif args.command in ("audit", "discover", "census"):
             issues, summary = audit(args.capture)
-            result = summary if args.command == "audit" else discover(issues, summary)
+            if args.command == "census":
+                result = compare_census(args.capture, issues, summary, discover(issues, summary))
+            else:
+                result = summary if args.command == "audit" else discover(issues, summary)
         elif args.command == "verify-inputs":
             result = verify_inputs(args.manifest)
         elif args.command == "retrieve":
@@ -145,11 +154,17 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify_offline_retry()
         elif args.command == "falsify-offline-crash":
             result = falsify_offline_crash()
+        elif args.command == "falsify-seeds":
+            result = falsify_seeds()
+        elif args.command == "falsify-census":
+            result = falsify_census(audit, discover)
+        elif args.command == "falsify-feedback":
+            result = falsify_feedback()
         else:
             safe_output(args.out)
             result = example(args.out)
         print(json.dumps(result, ensure_ascii=True, sort_keys=True))
-        return 0
+        return 1 if args.command in ("census", "falsify-census") and not result["matches"] else 0
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Never echo arbitrary upstream response bodies or credentials.
         print(f"{args.command}: {type(error).__name__}: input invalid, unavailable or output already exists",

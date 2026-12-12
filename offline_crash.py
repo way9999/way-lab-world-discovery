@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import hashlib
 import json
@@ -20,7 +21,7 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures" / "offline_crash.json"
 
 
 def _command(client: Path, port: int, method: str, stage: str) -> list[str]:
-    return [sys.executable, "-I", "-B", str(Path(__file__).resolve()),
+    return [sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()),
             "--client", str(client), "--port", str(port), "--method", method, "--stage", stage]
 
 
@@ -54,21 +55,27 @@ def falsify() -> dict:
     cases, checks = [], {}
     with tempfile.TemporaryDirectory(prefix="offline-crash-") as temporary, ExitStack() as servers:
         root = Path(temporary)
-        staged, jobs = [], []
-        for method in ("baseline", "post_ack", "pre_ack"):
-            for oracle in fixture["cases"]:
-                stage = oracle["stage"]
-                name = method + "-" + stage
-                client, receiver = root / (name + "-client.db"), root / (name + "-receiver.db")
-                _enqueue(client, operation)
-                server = servers.enter_context(_server(receiver, method == "baseline"))
-                killed = _kill_at(client, server.server_port, method, stage)
+        staged, jobs, prepared = [], [], []
+        # Independent databases/servers let startup overlap without weakening cuts.
+        # Wait for every kill task before ExitStack can close its receiver.
+        with ThreadPoolExecutor(max_workers=3) as workers:
+            for method in ("baseline", "post_ack", "pre_ack"):
+                for oracle in fixture["cases"]:
+                    stage = oracle["stage"]
+                    name = method + "-" + stage
+                    client, receiver = root / (name + "-client.db"), root / (name + "-receiver.db")
+                    _enqueue(client, operation)
+                    server = servers.enter_context(_server(receiver, method == "baseline"))
+                    future = workers.submit(_kill_at, client, server.server_port, method, stage)
+                    prepared.append((method, oracle, client, receiver, server, future))
+            for method, oracle, client, receiver, server, future in prepared:
+                killed = future.result()
                 first = [len(_effects(receiver)), len(_pending(client))]
                 staged.append((method, oracle, client, receiver, server, killed, first, server.requests))
                 jobs.append({"client": str(client), "port": server.server_port, "method": method})
         # One fresh recovery process opens each independent database from disk.
         # It inherits no memory or connections from any killed client.
-        restarted = subprocess.run([sys.executable, "-I", "-B", str(Path(__file__).resolve()), "--recover"],
+        restarted = subprocess.run([sys.executable, "-I", "-S", "-B", str(Path(__file__).resolve()), "--recover"],
                                    input=json.dumps(jobs), capture_output=True, text=True, timeout=5)
         if restarted.returncode:
             raise RuntimeError("restarted worker failed: " + restarted.stderr)

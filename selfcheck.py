@@ -19,9 +19,39 @@ import research
 import roundtrip
 import aggregation
 import history
+import census_probe
+import feedback_gate
 
 
 class Checks(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.release_tmp = tempfile.TemporaryDirectory(prefix="world-release-")
+        cls.release_root = Path(cls.release_tmp.name)
+        cls.release = cls.release_root / "release"
+        shutil.copytree(Path(__file__).resolve().parent, cls.release,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        cls.probe_results = {}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.release_tmp.cleanup()
+
+    def isolated_run(self, *args):
+        # Share actual isolated process results, not a second execution of costly probes.
+        cacheable = args[0].startswith("falsify-")
+        if cacheable and args in self.probe_results:
+            return self.probe_results[args]
+        process = subprocess.run(
+            [sys.executable, "-I", "-S", "-B", str(self.release / "project.py"), *args],
+            cwd=self.release_root, capture_output=True, text=True,
+            timeout=15 if args[0] in ("falsify-history", "falsify-offline-crash", "falsify-offline-retry") else 5)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        result = json.loads(process.stdout)
+        if cacheable:
+            self.probe_results[args] = result
+        return result
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory(prefix="world-discovery-")
         self.addCleanup(self.tmp.cleanup)
@@ -285,11 +315,7 @@ class Checks(unittest.TestCase):
                 self.assertEqual(history._bytes(root), before)
 
     def test_history_real_crashes_recovery_and_cli(self):
-        stdout = io.StringIO()
-        with redirect_stdout(stdout):
-            code = project.main(["falsify-history"])
-        self.assertEqual(code, 0)
-        result = json.loads(stdout.getvalue())
+        result = self.isolated_run("falsify-history")
         self.assertTrue(all(result["checks"].values()))
         self.assertEqual(result["decision"], "reject_append_only_ledger_necessity")
         self.assertEqual({case["stage"] for case in result["crashes"]},
@@ -303,11 +329,7 @@ class Checks(unittest.TestCase):
             self.assertEqual(case["actual_after_continuation"], case["expected_after_continuation"])
 
     def test_retrieval_oracle_abstention_and_partial_vocabulary(self):
-        stdout = io.StringIO()
-        with redirect_stdout(stdout):
-            code = project.main(["falsify-retrieval"])
-        self.assertEqual(code, 0)
-        result = json.loads(stdout.getvalue())
+        result = self.isolated_run("falsify-retrieval")
         self.assertTrue(all(result["checks"].values()), result["checks"])
         cases = {case["id"]: case for case in result["cases"]}
         # Consumer-relevant partial vocabulary must remain visible as a cost,
@@ -321,11 +343,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(result["decision"], "reject_all_terms_as_general_replacement")
 
     def test_offline_retry_real_disconnects_and_receiver_key_contract(self):
-        stdout = io.StringIO()
-        with redirect_stdout(stdout):
-            code = project.main(["falsify-offline-retry"])
-        self.assertEqual(code, 0)
-        result = json.loads(stdout.getvalue())
+        result = self.isolated_run("falsify-offline-retry")
         self.assertTrue(all(result["checks"].values()), result["checks"])
         self.assertEqual(result["decision"], "reject_client_only_exactly_once")
         cases = {(case["method"], case["id"]): case for case in result["cases"]}
@@ -348,11 +366,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(len(result["replay"]["after_distinct"]), 2)
 
     def test_offline_crash_killed_processes_and_restarted_delivery(self):
-        stdout = io.StringIO()
-        with redirect_stdout(stdout):
-            code = project.main(["falsify-offline-crash"])
-        self.assertEqual(code, 0)
-        result = json.loads(stdout.getvalue())
+        result = self.isolated_run("falsify-offline-crash")
         self.assertTrue(all(result["checks"].values()), result["checks"])
         self.assertEqual(result["decision"], "reject_client_only_crash_safety")
         cases = {(c["method"], c["stage"]): c for c in result["cases"]}
@@ -373,29 +387,148 @@ class Checks(unittest.TestCase):
         for stage in ("before_send", "after_response", "after_ack"):
             self.assertEqual(len(cases["baseline", stage]["effects"]), 1)
 
+    def test_seed_process_order_identity_and_cli(self):
+        result = self.isolated_run("falsify-seeds")
+        self.assertTrue(all(result["checks"].values()), result["checks"])
+        self.assertEqual(result["decision"], "reject_addressed_generator_necessity")
+        self.assertEqual(result["tasks"], 8)
+        for worker in result["workers"]:
+            for method in ("per_identity", "addressed"):
+                self.assertEqual(worker["forward"][method], worker["reverse"][method])
+                self.assertEqual(worker["forward"][method], result["workers"][0]["forward"][method])
+            self.assertNotEqual(worker["forward"]["global"], worker["reverse"]["global"])
+        self.assertNotEqual(result["workers"][0]["forward"]["salted"], result["workers"][1]["forward"]["salted"])
+        keys = result["canonical_identities"]
+        for left, right in (("delimiter-left", "delimiter-right"), ("null", "empty"),
+                            ("unicode-composed", "unicode-decomposed")):
+            self.assertNotEqual(keys[left], keys[right])
+            self.assertNotEqual(result["seed_sha256"][left], result["seed_sha256"][right])
+
+    def test_census_manual_oracle_order_and_consumer_corruption(self):
+        capture = self.root / "census"
+        capture.mkdir()
+        manual = census_probe.materialize(capture)
+        issues, summary = research.audit(capture)
+        discovery = project.discover(issues, summary)
+        result = census_probe.compare(capture, issues, summary, discovery)
+        self.assertTrue(result["matches"], result)
+        self.assertEqual(result["metrics"], manual["metrics"])
+        manifest_path = capture / "manifest.json"
+        manifest = research.load(manifest_path)
+        manifest["sources"].reverse()
+        manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+        reversed_issues, reversed_summary = research.audit(capture)
+        self.assertEqual(issues, reversed_issues)
+        reversed_result = census_probe.compare(capture, reversed_issues, reversed_summary,
+                                               project.discover(reversed_issues, reversed_summary))
+        self.assertEqual(reversed_result["metrics"], result["metrics"])
+        self.assertTrue(reversed_result["matches"])
+        # Same issue number in different repositories must remain separate.
+        conflated = [i for i in issues if i["repository"] != "fixture-lab/beta"]
+        self.assertFalse(census_probe.compare(capture, conflated, summary, discovery)["matches"])
+        missing_observation = deepcopy(issues)
+        missing_observation[0]["observations"].pop()
+        self.assertFalse(census_probe.compare(capture, missing_observation, summary, discovery)["matches"])
+        corrupt_discovery = deepcopy(discovery)
+        corrupt_discovery["domains"][0]["reports"].pop()
+        self.assertFalse(census_probe.compare(capture, issues, summary, corrupt_discovery)["matches"])
+        with (capture / "page-0.json").open("ab") as stream:
+            stream.write(b" ")
+        with self.assertRaisesRegex(ValueError, "hash mismatch"):
+            census_probe.compare(capture, issues, summary, discovery)
+
+    def test_census_cli_falsifier_and_mismatch_exit(self):
+        result = self.isolated_run("falsify-census")
+        self.assertEqual(result["decision"], "reject_query_votes_as_independent_demand")
+        self.assertTrue(all(result["checks"].values()))
+        capture = self.root / "census-cli"
+        capture.mkdir()
+        census_probe.materialize(capture)
+        actual = self.isolated_run("census", "--capture", str(capture))
+        self.assertTrue(actual["matches"])
+        stdout = io.StringIO()
+        with patch.object(project, "compare_census", return_value={"matches": False}), redirect_stdout(stdout):
+            code = project.main(["census", "--capture", str(capture)])
+        self.assertEqual(code, 1)
+        self.assertFalse(json.loads(stdout.getvalue())["matches"])
+
+    def test_feedback_current_policy_oracles_and_stale_receipts(self):
+        fixture = research.load(project.FIXTURES / "feedback_gate.json")
+        result = feedback_gate.evaluate(fixture)
+        self.assertEqual(result["decision"], "reject_snapshot_as_live_feedback_authorization")
+        self.assertTrue(all(result["checks"].values()), result)
+        cases = {row["id"]: row for row in result["cases"]}
+        self.assertEqual(cases["annotation-empty"]["actual"]["baseline"], "")
+        self.assertEqual(cases["release-boundary"]["actual"]["baseline"], "review")
+        self.assertIsNone(cases["different-owner"]["actual"]["baseline"])
+        for case in result["transitions"]:
+            self.assertEqual(case["actual"]["baseline"], case["expected_after"])
+            self.assertEqual(case["actual"]["gated"], case["expected_after"])
+            self.assertNotEqual(case["actual"]["snapshot"], case["expected_after"])
+        fixture["cases"].reverse()
+        fixture["transitions"].reverse()
+        reverse = feedback_gate.evaluate(fixture)
+        for key in ("cases", "transitions"):
+            self.assertEqual({r["id"]: r for r in result[key]}, {r["id"]: r for r in reverse[key]})
+
+    def test_feedback_cached_owner_and_content_change(self):
+        from contextlib import closing
+        import sqlite3
+        record = {"owner": "learner-a", "release_at": 10, "download": True, "annotation": "first"}
+        with closing(sqlite3.connect(":memory:")) as db:
+            feedback_gate.put(db, record)
+            saved = feedback_gate.receipt(db, "learner-a", 10)
+            self.assertIsNone(feedback_gate.snapshot_fetch(saved, "learner-b"))
+            self.assertIsNone(feedback_gate.gated_fetch(db, saved, "learner-b", 10))
+            feedback_gate.put(db, {**record, "annotation": "revised\n复习"})
+            self.assertEqual(feedback_gate.snapshot_fetch(saved, "learner-a"), "first")
+            self.assertEqual(feedback_gate.gated_fetch(db, saved, "learner-a", 10), "revised\n复习")
+            feedback_gate.put(db, {**record, "annotation": None})
+            self.assertIsNone(feedback_gate.gated_fetch(db, saved, "learner-a", 10))
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
-        isolated = self.root / "release"
-        isolated.mkdir()
-        source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py", "offline_retry.py", "offline_crash.py"):
-            shutil.copyfile(source / name, isolated / name)
-        shutil.copytree(source / "fixtures", isolated / "fixtures")
-        def run(*args):
-            process = subprocess.run([sys.executable, "-I", str(isolated / "project.py"), *args],
-                                     cwd=self.root, capture_output=True, text=True,
-                                     timeout=15 if args[0] in ("falsify-history", "falsify-offline-crash", "falsify-offline-retry") else 5)
-            self.assertEqual(process.returncode, 0, process.stderr)
-            return json.loads(process.stdout)
-        run("example", "--out", str(self.root / "isolated-example"))
-        self.assertEqual(run("audit", "--capture", str(self.root / "isolated-example/capture"))["unique_issues"], 1)
-        self.assertEqual(run("retrieve", "--catalog", str(isolated / "fixtures/catalog.json"), "--query", "lesson")[0]["id"], "keyboard-lesson")
-        self.assertEqual(run("discover", "--capture", str(self.root / "isolated-example/capture"))["domains"][0]["domain"], "portability")
-        self.assertEqual(run("falsify-portability")["decision"], "reject_generic_converter")
-        self.assertEqual(run("falsify-aggregation")["decision"], "reject_generic_benchmark_verifier")
+        isolated = self.release
+        run = self.isolated_run
+        # Amortize startup for cheap CLI consumers in one isolated interpreter.
+        # Every command still runs argparse/main and its output assertions.
+        commands = [
+            ["example", "--out", str(self.root / "isolated-example")],
+            ["audit", "--capture", str(self.root / "isolated-example/capture")],
+            ["retrieve", "--catalog", str(isolated / "fixtures/catalog.json"), "--query", "lesson"],
+            ["discover", "--capture", str(self.root / "isolated-example/capture")],
+            ["falsify-portability"], ["falsify-aggregation"],
+            ["falsify-feedback"],
+        ]
+        worker = """import contextlib,io,json,sys
+sys.path.insert(0,sys.argv[1])
+import project
+results=[]
+for args in json.loads(sys.argv[2]):
+    output=io.StringIO()
+    with contextlib.redirect_stdout(output):
+        code=project.main(args)
+    if code:
+        raise SystemExit(code)
+    results.append(json.loads(output.getvalue()))
+print(json.dumps(results))
+"""
+        process = subprocess.run([sys.executable, "-I", "-S", "-B", "-c", worker,
+                                  str(isolated), json.dumps(commands)],
+                                 cwd=self.release_root, capture_output=True, text=True, timeout=5)
+        self.assertEqual(process.returncode, 0, process.stderr)
+        outputs = json.loads(process.stdout)
+        self.assertEqual(outputs[1]["unique_issues"], 1)
+        self.assertEqual(outputs[2][0]["id"], "keyboard-lesson")
+        self.assertEqual(outputs[3]["domains"][0]["domain"], "portability")
+        self.assertEqual(outputs[4]["decision"], "reject_generic_converter")
+        self.assertEqual(outputs[5]["decision"], "reject_generic_benchmark_verifier")
+        self.assertEqual(outputs[6]["decision"], "reject_snapshot_as_live_feedback_authorization")
         self.assertEqual(run("falsify-history")["decision"], "reject_append_only_ledger_necessity")
         self.assertEqual(run("falsify-retrieval")["decision"], "reject_all_terms_as_general_replacement")
         self.assertEqual(run("falsify-offline-retry")["decision"], "reject_client_only_exactly_once")
         self.assertEqual(run("falsify-offline-crash")["decision"], "reject_client_only_crash_safety")
+        self.assertEqual(run("falsify-seeds")["decision"], "reject_addressed_generator_necessity")
+        self.assertEqual(run("falsify-census")["decision"], "reject_query_votes_as_independent_demand")
 
 
 if __name__ == "__main__":

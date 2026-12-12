@@ -1,0 +1,14 @@
+{
+  "oracle": "Hand-specified canonical JSON encodings; comparisons are per task across process configuration and reversed scheduling, not expected equality between algorithms.",
+  "cases": [
+    {"id":"delimiter-left","identity":["a_b","c"],"canonical":"[\"a_b\",\"c\"]"},
+    {"id":"delimiter-right","identity":["a","b_c"],"canonical":"[\"a\",\"b_c\"]"},
+    {"id":"null","identity":[null,"lesson"],"canonical":"[null,\"lesson\"]"},
+    {"id":"empty","identity":["","lesson"],"canonical":"[\"\",\"lesson\"]"},
+    {"id":"unicode-composed","identity":["caf\u00e9","science"],"canonical":"[\"caf\\u00e9\",\"science\"]"},
+    {"id":"unicode-decomposed","identity":["cafe\u0301","science"],"canonical":"[\"cafe\\u0301\",\"science\"]"},
+    {"id":"multiline","identity":["line\nnext","\u2028"],"canonical":"[\"line\\nnext\",\"\\u2028\"]"},
+    {"id":"whitespace","identity":[" 001 ","science"],"canonical":"[\" 001 \",\"science\"]"}
+  ],
+  "delimiter_alias_pair": ["delimiter-left","delimiter-right"]
+}

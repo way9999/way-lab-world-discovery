@@ -1,0 +1,18 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"id":"before-release","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"requester":"learner-a","now":9,"expected":null},
+    {"id":"release-boundary","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"requester":"learner-a","now":10,"expected":"review"},
+    {"id":"after-release","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"requester":"learner-a","now":11,"expected":"review"},
+    {"id":"different-owner","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":"private"},"requester":"learner-b","now":11,"expected":null},
+    {"id":"download-disabled","record":{"owner":"learner-a","release_at":10,"download":false,"annotation":"review"},"requester":"learner-a","now":11,"expected":null},
+    {"id":"annotation-missing","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":null},"requester":"learner-a","now":11,"expected":null},
+    {"id":"annotation-empty","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":""},"requester":"learner-a","now":11,"expected":""},
+    {"id":"annotation-unicode","record":{"owner":"learner-a","release_at":10,"download":true,"annotation":"复习\nΔ\u2028next"},"requester":"learner-a","now":11,"expected":"复习\nΔ\u2028next"}
+  ],
+  "transitions": [
+    {"id":"release-revoked","before":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"after":{"owner":"learner-a","release_at":20,"download":true,"annotation":"review"},"requester":"learner-a","now":11,"expected_before":"review","expected_after":null,"expected_snapshot_after":"review"},
+    {"id":"download-revoked","before":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"after":{"owner":"learner-a","release_at":10,"download":false,"annotation":"review"},"requester":"learner-a","now":11,"expected_before":"review","expected_after":null,"expected_snapshot_after":"review"},
+    {"id":"release-activated","before":{"owner":"learner-a","release_at":20,"download":true,"annotation":"review"},"after":{"owner":"learner-a","release_at":10,"download":true,"annotation":"review"},"requester":"learner-a","now":11,"expected_before":null,"expected_after":"review","expected_snapshot_after":null}
+  ]
+}
