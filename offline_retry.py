@@ -111,22 +111,28 @@ def _ack(path: Path, key: str) -> None:
         db.execute("DELETE FROM pending WHERE key=?", (key,))
 
 
-def _drain(path: Path, server, method: str, skip_ack: bool = False) -> str:
+def _drain(path: Path, server, method: str, skip_ack: bool = False, *, on_stage=None) -> str:
     # Every call reopens SQLite; no in-memory delivered-ID cache survives it.
     outcome = "empty"
     for operation in _pending(path):
         if method == "pre_ack":
             _ack(path, operation["key"])
+        if on_stage is not None:
+            on_stage("before_send")
         try:
             status, _ = _send(server, operation)
         except http.client.RemoteDisconnected:
             return "disconnected"
         if status != 200:
             raise ValueError("unexpected receiver response")
+        if on_stage is not None:
+            on_stage("after_response")
         if skip_ack:
             return "ack_skipped"
         if method != "pre_ack":
             _ack(path, operation["key"])
+        if on_stage is not None:
+            on_stage("after_ack")
         outcome = "ok"
     return outcome
 

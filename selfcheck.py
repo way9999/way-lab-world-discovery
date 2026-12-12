@@ -347,16 +347,43 @@ class Checks(unittest.TestCase):
         self.assertEqual(len(result["replay"]["after_conflict"]), 1)
         self.assertEqual(len(result["replay"]["after_distinct"]), 2)
 
+    def test_offline_crash_killed_processes_and_restarted_delivery(self):
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code = project.main(["falsify-offline-crash"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertTrue(all(result["checks"].values()), result["checks"])
+        self.assertEqual(result["decision"], "reject_client_only_crash_safety")
+        cases = {(c["method"], c["stage"]): c for c in result["cases"]}
+        self.assertEqual(set(cases), {(m, s) for m in ("baseline", "post_ack", "pre_ack")
+                                     for s in ("before_send", "after_response", "after_ack")})
+        for case in cases.values():
+            with self.subTest(method=case["method"], stage=case["stage"]):
+                self.assertNotEqual(case["killed"]["exit_code"], 0)
+                self.assertEqual(case["killed"]["marker"], case["stage"])
+                self.assertEqual(case["first"], case["expected_first"])
+                self.assertEqual(case["effects"], case["expected_effects"])
+                self.assertEqual(case["pending"], [])
+                self.assertTrue(all(case["checks"].values()), case)
+        self.assertEqual(len(cases["post_ack", "after_response"]["effects"]), 2)
+        self.assertEqual(cases["pre_ack", "before_send"]["effects"], [])
+        for method in ("baseline", "post_ack", "pre_ack"):
+            self.assertEqual(len(cases[method, "after_ack"]["effects"]), 1)
+        for stage in ("before_send", "after_response", "after_ack"):
+            self.assertEqual(len(cases["baseline", stage]["effects"]), 1)
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.root / "release"
         isolated.mkdir()
         source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py", "offline_retry.py"):
+        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py", "retrieval_probe.py", "offline_retry.py", "offline_crash.py"):
             shutil.copyfile(source / name, isolated / name)
         shutil.copytree(source / "fixtures", isolated / "fixtures")
         def run(*args):
             process = subprocess.run([sys.executable, "-I", str(isolated / "project.py"), *args],
-                                     cwd=self.root, capture_output=True, text=True, timeout=5)
+                                     cwd=self.root, capture_output=True, text=True,
+                                     timeout=15 if args[0] in ("falsify-history", "falsify-offline-crash", "falsify-offline-retry") else 5)
             self.assertEqual(process.returncode, 0, process.stderr)
             return json.loads(process.stdout)
         run("example", "--out", str(self.root / "isolated-example"))
@@ -368,6 +395,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("falsify-history")["decision"], "reject_append_only_ledger_necessity")
         self.assertEqual(run("falsify-retrieval")["decision"], "reject_all_terms_as_general_replacement")
         self.assertEqual(run("falsify-offline-retry")["decision"], "reject_client_only_exactly_once")
+        self.assertEqual(run("falsify-offline-crash")["decision"], "reject_client_only_crash_safety")
 
 
 if __name__ == "__main__":

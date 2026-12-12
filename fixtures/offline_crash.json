@@ -1,0 +1,9 @@
+{
+  "oracle": "Hand-enumerated process-kill boundaries; first=[effect rows,pending rows], final=effect rows. No counts inferred from HTTP success.",
+  "operation": {"key":"synthetic-crash-edit", "payload":{"text":"offline\nclassroom \u2028 note", "grade":null}},
+  "cases": [
+    {"stage":"before_send", "first":{"baseline":[0,1],"post_ack":[0,1],"pre_ack":[0,0]}, "final":{"baseline":1,"post_ack":1,"pre_ack":0}},
+    {"stage":"after_response", "first":{"baseline":[1,1],"post_ack":[1,1],"pre_ack":[1,0]}, "final":{"baseline":1,"post_ack":2,"pre_ack":1}},
+    {"stage":"after_ack", "first":{"baseline":[1,0],"post_ack":[1,0],"pre_ack":[1,0]}, "final":{"baseline":1,"post_ack":1,"pre_ack":1}}
+  ]
+}
