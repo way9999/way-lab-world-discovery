@@ -18,6 +18,7 @@ import project
 import research
 import roundtrip
 import aggregation
+import history
 
 
 class Checks(unittest.TestCase):
@@ -267,11 +268,45 @@ class Checks(unittest.TestCase):
         self.assertEqual(result["counterexample"]["original_global"],
                          result["counterexample"]["changed_global"])
 
+    def test_history_reverse_order_replay_and_conflict(self):
+        fixture = research.load(project.FIXTURES / "history.json")
+        for store in ("atomic", "ledger"):
+            with self.subTest(store=store):
+                root = self.root / store
+                self.assertEqual(history._read(root, store), fixture["expected_empty"])
+                for event in reversed(fixture["events"]):
+                    history._put(root, store, event)
+                self.assertEqual(history._read(root, store), fixture["expected_all"])
+                before = history._bytes(root)
+                for event in fixture["events"]:
+                    history._put(root, store, event)
+                with self.assertRaisesRegex(ValueError, "conflicting run ID"):
+                    history._put(root, store, fixture["conflicting_first"])
+                self.assertEqual(history._bytes(root), before)
+
+    def test_history_real_crashes_recovery_and_cli(self):
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            code = project.main(["falsify-history"])
+        self.assertEqual(code, 0)
+        result = json.loads(stdout.getvalue())
+        self.assertTrue(all(result["checks"].values()))
+        self.assertEqual(result["decision"], "reject_append_only_ledger_necessity")
+        self.assertEqual({case["stage"] for case in result["crashes"]},
+                         {"record-temp", "record-replaced", "index-temp", "append-partial", "append-complete"})
+        for case in [*result["cases"], *result["crashes"]]:
+            with self.subTest(case=case.get("stage", case["store"])):
+                self.assertTrue(all(case["checks"].values()), case)
+        for case in result["crashes"]:
+            self.assertEqual(case["exit_code"], 73)
+            self.assertEqual(case["actual_after_crash"], case["expected_after_crash"])
+            self.assertEqual(case["actual_after_continuation"], case["expected_after_continuation"])
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.root / "release"
         isolated.mkdir()
         source = Path(__file__).resolve().parent
-        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py"):
+        for name in ("project.py", "research.py", "roundtrip.py", "aggregation.py", "history.py"):
             shutil.copyfile(source / name, isolated / name)
         shutil.copytree(source / "fixtures", isolated / "fixtures")
         def run(*args):
@@ -285,6 +320,7 @@ class Checks(unittest.TestCase):
         self.assertEqual(run("discover", "--capture", str(self.root / "isolated-example/capture"))["domains"][0]["domain"], "portability")
         self.assertEqual(run("falsify-portability")["decision"], "reject_generic_converter")
         self.assertEqual(run("falsify-aggregation")["decision"], "reject_generic_benchmark_verifier")
+        self.assertEqual(run("falsify-history")["decision"], "reject_append_only_ledger_necessity")
 
 
 if __name__ == "__main__":

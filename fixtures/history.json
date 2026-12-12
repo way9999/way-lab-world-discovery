@@ -1,0 +1,29 @@
+{
+  "oracle": "Self-authored exact histories; ordering is ordinal then run_id, never arrival. Synthetic results do not establish real grading demand.",
+  "events": [
+    {"run_id":"run-a","ordinal":10,"feedback":{"score":0,"comment":null}},
+    {"run_id":"run-b","ordinal":20,"feedback":{"score":1,"comment":"Try again\n反馈\u2028second\u2029section"}},
+    {"run_id":"run-c","ordinal":30,"feedback":{"score":2,"comment":""}}
+  ],
+  "expected_empty": [],
+  "expected_first": [
+    {"run_id":"run-a","ordinal":10,"feedback":{"score":0,"comment":null}}
+  ],
+  "expected_two": [
+    {"run_id":"run-a","ordinal":10,"feedback":{"score":0,"comment":null}},
+    {"run_id":"run-b","ordinal":20,"feedback":{"score":1,"comment":"Try again\n反馈\u2028second\u2029section"}}
+  ],
+  "expected_all": [
+    {"run_id":"run-a","ordinal":10,"feedback":{"score":0,"comment":null}},
+    {"run_id":"run-b","ordinal":20,"feedback":{"score":1,"comment":"Try again\n反馈\u2028second\u2029section"}},
+    {"run_id":"run-c","ordinal":30,"feedback":{"score":2,"comment":""}}
+  ],
+  "conflicting_first": {"run_id":"run-a","ordinal":10,"feedback":{"score":99,"comment":"conflicting replay"}},
+  "crashes": [
+    {"store":"atomic","stage":"record-temp","expected":"expected_first"},
+    {"store":"atomic","stage":"record-replaced","expected":"expected_two"},
+    {"store":"atomic","stage":"index-temp","expected":"expected_two"},
+    {"store":"ledger","stage":"append-partial","expected":"expected_first"},
+    {"store":"ledger","stage":"append-complete","expected":"expected_two"}
+  ]
+}

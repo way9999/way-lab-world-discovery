@@ -14,6 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from research import QUERIES, audit, collect, contained, digest, load, save_new, verify_inputs
 from roundtrip import falsify
 from aggregation import falsify as falsify_aggregation
+from history import falsify as falsify_history
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -113,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", type=Path, required=True)
     commands.add_parser("falsify-portability", help="run a bounded synthetic CSV + schema falsifier")
     commands.add_parser("falsify-aggregation", help="run a synthetic SQLite aggregation/oracle falsifier")
+    commands.add_parser("falsify-history", help="compare synthetic histories through real process crashes")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -129,6 +131,8 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify()
         elif args.command == "falsify-aggregation":
             result = falsify_aggregation()
+        elif args.command == "falsify-history":
+            result = falsify_history()
         else:
             safe_output(args.out)
             result = example(args.out)

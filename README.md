@@ -13,8 +13,9 @@ python project.py discover --capture demo/capture
 python project.py retrieve --catalog demo/catalog.json --query "offline archive"
 python project.py falsify-portability
 python project.py falsify-aggregation
+python project.py falsify-history
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -53,7 +54,7 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 19 offline tests, including three new aggregation regressions: exact boolean policy/invalid values, hand-counted group oracles, and a same-count counterexample with CLI output. The release check runs it in the workspace and from an exact copied directory in isolated interpreter mode. It also covers deduplication/order, null bodies, PR exclusion, hostile evidence labels, hash/provenance tampering, traversal, input sealing, retrieval edge cases, collection boundaries, failure exit codes, CSV edge cases and copied-directory operation. Seven workspace entry/module files are compiled. Mock HTTP tests do not certify live connectivity. Input manifest and private research hashes are compared before/after checks. Publication itself remains the supervisor's responsibility.
+`selfcheck.py` has 21 offline tests. Two history regressions cover reverse arrivals, exact replay, conflicting IDs and five actual child-process terminations with continuation. The release check runs the suite in the workspace and from an exact copied directory in isolated interpreter mode. Existing checks cover deduplication/order, null bodies, PR exclusion, hostile evidence labels, provenance tampering, traversal, input sealing, retrieval, collection, failure exits, CSV recovery and SQLite aggregation. Eight entry/module files are compiled. Mock HTTP does not certify live connectivity. Input and private-capture hashes are compared before/after. Publication remains the supervisor's responsibility.
 
 ## Reproducible portability falsifier
 
@@ -74,3 +75,17 @@ Designed adversarial case: reverse six binary labels, preserving group sizes, no
 Pre-registered decision: emit `reject_generic_benchmark_verifier` only if all six baseline cases match the manual oracle, removing normalization changes an answer, all seven unsupported values fail, and the counterexample preserves the global rate while evading the generic guard and failing the domain oracle. Otherwise emit `no_signal`. The CLI includes each actual/expected summary, checks and SQLite version. Consumer ownership of an oracle provides no measured advantage over ordinary domain tests in this scope, so no new verifier product is proposed.
 
 Limits: synthetic data only; no upstream bug reproduction, scientific dataset, elapsed-time/memory-limit verification, universal semantic verifier, blind validation, cross-domain transfer or demand claim. The public corpus measurements above remain scoped research observations, not conclusions from these synthetic fixtures.
+
+## Independent challenge boundary
+
+A separate private-workspace challenge exercised a copied evidence auditor, not this release CLI: 86 self-authored synthetic cases (38 valid, 48 corrupt; including 32 fixed-seed quote pairs). It observed two valid-JSONL false positives, one unbound-metadata substitution accepted as complete, and two malformed-input crashes. Those measurements concern only that copied implementation and exercised inputs, not this CLI's accuracy, real-corpus correctness or demand. Reproduction artifacts and target code are deliberately not included in this release. The current synthetic selfcheck and isolated-copy commands above remain the release acceptance checks; no breakthrough is claimed.
+
+## Reproducible education-history falsifier
+
+`python project.py falsify-history` compares two single-writer mechanisms against manually enumerated synthetic histories in `fixtures/history.json`: authoritative atomic JSON per run plus a rebuildable index, versus an LF-committed append ledger that repairs incomplete tails. SQLite transactions are another existing alternative, not benchmarked here. This module is a bounded experiment, not a general persistence API or account-integrated grading tool.
+
+Measured scope: three synthetic runs including null/empty feedback, multiline Unicode and Unicode line separators. Both mechanisms pass empty history, reversed arrival, byte-preserving exact replay and conflicting-ID rejection without mutation. Five actual subprocesses call `os._exit(73)` after fsynced writes: partial temporary record, replaced authoritative record, partial temporary index, partial ledger append and complete ledger append. Each returns the exact predeclared one/two-run history and then all three runs after replay and continuation, without duplicates. The ordinary baseline reconstructs missing/stale indexes. Removing ledger tail repair produces a corrupt complete record when another event is appended.
+
+The pre-registered decision is `reject_append_only_ledger_necessity` only when every baseline and candidate check passes; otherwise the output investigates a baseline limitation or returns `no_signal`. The strongest configured baseline already meets this task, so no new ledger product is justified. Output includes each actual/expected history, crash exit code and checks. The synthetic probe does not validate demand or independently reproduce a classroom issue.
+
+Limits: real process termination, not hardware power failure, directory-fsync durability, concurrent writers, arbitrary disk corruption, performance at scale or universal store correctness. No issue-supplied code, accounts, network or external services are involved.
