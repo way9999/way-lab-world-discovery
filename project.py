@@ -21,6 +21,7 @@ from offline_crash import falsify as falsify_offline_crash
 from seed_probe import falsify as falsify_seeds
 from census_probe import compare as compare_census, falsify as falsify_census
 from feedback_gate import falsify as falsify_feedback
+from archive_identity import falsify as falsify_archive
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -127,6 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("falsify-seeds", help="compare synthetic task identity seeds across real processes and scheduling")
     commands.add_parser("falsify-census", help="compare query hits with an independent synthetic identity/provenance oracle")
     commands.add_parser("falsify-feedback", help="compare synthetic current feedback eligibility with stale receipts")
+    commands.add_parser("falsify-archive", help="compare synthetic ZIP payload hashes with exact logical record recovery")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -160,10 +162,14 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify_census(audit, discover)
         elif args.command == "falsify-feedback":
             result = falsify_feedback()
+        elif args.command == "falsify-archive":
+            result = falsify_archive()
         else:
             safe_output(args.out)
             result = example(args.out)
         print(json.dumps(result, ensure_ascii=True, sort_keys=True))
+        if args.command == "falsify-archive":
+            return 0 if result["decision"] == "reject_new_archive_wrapper_necessity" else 1
         return 1 if args.command in ("census", "falsify-census") and not result["matches"] else 0
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Never echo arbitrary upstream response bodies or credentials.

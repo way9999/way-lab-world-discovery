@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"id":"empty", "records":[], "expected":{}},
+    {"id":"ordinary", "records":[{"id":"r1","name":"report.txt","text":"alpha"}], "expected":{"r1":{"name":"report.txt","text":"alpha"}}},
+    {"id":"case-collision", "records":[{"id":"r1","name":"Report.txt","text":"upper"},{"id":"r2","name":"report.txt","text":"lower"}], "expected":{"r1":{"name":"Report.txt","text":"upper"},"r2":{"name":"report.txt","text":"lower"}}},
+    {"id":"unicode-collision", "records":[{"id":"r1","name":"caf\u00e9.txt","text":"composed"},{"id":"r2","name":"cafe\u0301.txt","text":"decomposed"}], "expected":{"r1":{"name":"caf\u00e9.txt","text":"composed"},"r2":{"name":"cafe\u0301.txt","text":"decomposed"}}},
+    {"id":"same-content", "records":[{"id":"r1","name":"first.txt","text":"shared"},{"id":"r2","name":"second.txt","text":"shared"}], "expected":{"r1":{"name":"first.txt","text":"shared"},"r2":{"name":"second.txt","text":"shared"}}},
+    {"id":"same-name", "records":[{"id":"r1","name":"note.txt","text":"first"},{"id":"r2","name":"note.txt","text":"second"}], "expected":{"r1":{"name":"note.txt","text":"first"},"r2":{"name":"note.txt","text":"second"}}},
+    {"id":"path-and-text", "records":[{"id":"r1","name":"../outside.txt","text":""},{"id":"r2","name":"folder\\note.txt","text":"line one\n复习\u2028line two"}], "expected":{"r1":{"name":"../outside.txt","text":""},"r2":{"name":"folder\\note.txt","text":"line one\n复习\u2028line two"}}}
+  ]
+}

@@ -20,8 +20,9 @@ python project.py falsify-offline-crash
 python project.py falsify-seeds
 python project.py falsify-census
 python project.py falsify-feedback
+python project.py falsify-archive
 python selfcheck.py
-python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py selfcheck.py
+python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py selfcheck.py
 ```
 
 `demo` must not already exist. The example is fictional and does not contact GitHub. Expected example scope is one synthetic issue, not measured demand. `fixtures/catalog.json` contains four synthetic catalog entries; retrieve searches a user-supplied JSON array with nonempty unique string `id` and string `text` fields. No crawling or implicit catalog loading.
@@ -60,7 +61,7 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 29 offline tests, retaining all previous 27 tests and adding current feedback-policy and cached-owner/content regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+`selfcheck.py` has 31 offline tests, retaining all historical 29 tests and adding exact ZIP record-recovery and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
 
 ## Reproducible portability falsifier
 
@@ -210,3 +211,26 @@ The command emits `reject_snapshot_as_live_feedback_authorization` only if all b
 This is synthetic current-policy comparison, not an upstream reproduction, demand validation, real grading integration, PDF delivery, browser test or breakthrough. It cannot erase a learner's previously downloaded bytes and does not promise offline revocation. The existing real-corpus scope remains 14 pages / 280 hits / 260 issue identities; no new network issue collection. The [nbgrader exchange documentation](https://nbgrader.readthedocs.io/en/stable/user_guide/managing_assignment_files.html) explicitly warns that unreleasing assignments cannot remove already downloaded copies; that is documentation evidence, not an executed nbgrader test. No issue bodies or real account references are included here.
 
 Observed in this iteration: all eight static oracles and all three baseline/gated transition outcomes passed. Both revoked snapshots still returned `review` with intact content hashes; the activation snapshot remained null. The CLI emitted `reject_snapshot_as_live_feedback_authorization`. Default workspace and exact isolated release selfchecks each passed 29/29; the copied 25-file release stayed unchanged. These are synthetic mechanism results, not measured user demand or an upstream vulnerability finding.
+
+## Independent copied-target challenge (iteration 20)
+
+A separate private challenge exercises a copied evidence auditor, not this release CLI. It retains historical LF/Unicode, strict JSON, Decimal, URL, deletion, quotation, locator, duplicate-ID and source-substitution controls. New synthetic attacks test non-JSON whitespace-only records, recursively distinct JSON scalar categories, and root-relative aliases of a registered metadata file. Fixed-seed generated cases use independent byte and recursively typed-value oracles; representative cases also invoke the real target CLI.
+
+Current observations and false-positive/missed-corruption denominators are recorded in private iteration artifacts, not inferred from historical target bugs. Nested metadata values are adversarial schema inputs, not realistic repository identifiers. Hash agreement cannot establish grammar validity, recursively exact values or resource identity. No target code, real captures, account references or private challenge inputs are distributed. The existing 29-test selfcheck and isolated synthetic quick start remain this bundle's checks; no new demand, upstream reproduction or breakthrough is claimed.
+
+
+## Synthetic ZIP record-identity falsifier
+
+```text
+python project.py falsify-archive
+```
+
+Seven hand-authored synthetic oracles cover empty/ordinary exports, case-colliding display names, composed/decomposed Unicode names, identical content with different logical IDs, repeated display names, and path-shaped names with empty/multiline Unicode text. Every mechanism writes, closes and reopens an actual ZIP. No extraction occurs; display names are data, never filesystem paths. The strongest baseline is ordinary ZIP with an explicit ID/name/opaque-member/SHA-256 manifest. Content-addressed blobs retain that mapping; normalized-name identity and blob-only identity intentionally remove distinct information.
+
+The falsifier checks full recovered ID/name/text maps, reversed arrival, duplicate IDs rejected before writing, tampered payload hashes, and deleted manifest rows whose remaining hashes still pass but whose recovery oracle fails. `reject_new_archive_wrapper_necessity` requires every baseline/content-manifest oracle and negative control to pass, with identity loss demonstrated in both lossy branches; otherwise `no_signal` and exit 1. The simpler manifest baseline supplies the scoped recovery behavior already, so this does not justify a new product. Sharing one payload for two logical records is not permission to merge the records.
+
+Scope: self-generated small UTF-8 archives only, not a general archive import API, security review, safe extraction, ZIP-bomb protection, binary export, FIT compatibility, host-filesystem normalization, durability, held-out evaluation, upstream reproduction, demand or breakthrough. Existing public reports establish export requests, not these collision mechanisms. No fresh network collection; the private real-corpus scope remains the explicitly bounded convenience sample above. Only self-authored code and synthetic fixtures are distributed.
+
+Measured synthetic outcome: exact recovery was 7/7 for the ordinary manifest and content-manifest, 4/7 for normalized-name identity, and 1/7 for blob-only identity (only the empty case). All referenced payload hashes passed even in lossy branches. All ten controls passed; the CLI emitted `reject_new_archive_wrapper_necessity`. Default and exact isolated-release selfchecks each passed 31/31; the 27-file release remained unchanged after execution. These results concern only the bundled designed fixtures, not demand or an upstream defect.
+
+The final probe serializes actual ZIP format into a BytesIO buffer, closes its ZipFile writer and opens a new ZipFile reader over those bytes; it does not extract or require temporary archive files. A local file-backed CLI attempt exceeded its unchanged five-second check budget; its cause was not established. Removing unrelated temporary-file creation keeps the identity experiment bounded without removing any case, oracle or hash check. No filesystem durability result is claimed.

@@ -21,6 +21,7 @@ import aggregation
 import history
 import census_probe
 import feedback_gate
+import archive_identity
 
 
 class Checks(unittest.TestCase):
@@ -486,6 +487,37 @@ class Checks(unittest.TestCase):
             feedback_gate.put(db, {**record, "annotation": None})
             self.assertIsNone(feedback_gate.gated_fetch(db, saved, "learner-a", 10))
 
+    def test_archive_manual_identity_oracles_and_hash_controls(self):
+        result = self.isolated_run("falsify-archive")
+        self.assertEqual(result["decision"], "reject_new_archive_wrapper_necessity")
+        self.assertTrue(all(result["checks"].values()), result)
+        cases = {row["id"]: row for row in result["cases"]}
+        self.assertEqual(set(cases), {"empty", "ordinary", "case-collision", "unicode-collision",
+                                     "same-content", "same-name", "path-and-text"})
+        for case in cases.values():
+            for method in ("manifest", "content_manifest"):
+                self.assertEqual(case["actual"][method]["records"], case["expected"])
+        for name in ("case-collision", "unicode-collision", "same-name"):
+            self.assertFalse(cases[name]["matches"]["normalized_name"])
+            self.assertEqual(cases[name]["actual"]["normalized_name"]["manifest_rows"], 1)
+        shared = cases["same-content"]["actual"]
+        self.assertEqual(shared["manifest"]["payload_members"], 2)
+        self.assertEqual(shared["content_manifest"]["payload_members"], 1)
+        self.assertEqual(shared["content_manifest"]["manifest_rows"], 2)
+        self.assertEqual(shared["blob_only"]["manifest_rows"], 1)
+        self.assertEqual(cases["path-and-text"]["actual"]["manifest"]["records"]["r1"]["text"], "")
+
+    def test_archive_missing_oracle_returns_no_signal_and_cli_failure(self):
+        fixture = research.load(project.FIXTURES / "archive_identity.json")
+        fixture["cases"][1]["expected"]["r1"]["text"] = "different consumer expectation"
+        result = archive_identity.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_archive", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-archive"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -529,6 +561,7 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-offline-crash")["decision"], "reject_client_only_crash_safety")
         self.assertEqual(run("falsify-seeds")["decision"], "reject_addressed_generator_necessity")
         self.assertEqual(run("falsify-census")["decision"], "reject_query_votes_as_independent_demand")
+        self.assertEqual(run("falsify-archive")["decision"], "reject_new_archive_wrapper_necessity")
 
 
 if __name__ == "__main__":
