@@ -1,6 +1,6 @@
 # World Discovery
 
-Status: executable CLI with 37 synthetic consumer checks; latest opportunity comparison rejects duplicate reusable-comment tooling at the official-documentation baseline, not semantic-feedback demand. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
+Status: executable CLI with 37 synthetic consumer checks; latest opportunity comparison tests a missing-portable-encrypted-export pitch against documented native password protection, not real restore compatibility or demand. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
 
 ## Quick start
 
@@ -64,9 +64,9 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 35 offline tests, retaining all historical 33 tests and adding causal-read-set persistence, ABA/dependency, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+`selfcheck.py` has 37 offline tests, retaining historical consumer assertions and adding literal multilingual substring, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
 
-The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 35 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
+The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 37 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
 
 ## Reproducible portability falsifier
 
@@ -304,4 +304,22 @@ The latest private research comparison uses the official GitHub [creating saved 
 Private provenance retains exact response bytes, requested/final URLs, UTC, status, hashes and five quotation byte intervals. Eight tiny synthetic controls exercise complete/missing documentation, modified captures and substituted source URLs; these test the audit gate only. Documentation coverage is not UI execution, private-repository authorization validation, semantic grading, real teacher time saving or demand. Actual GitHub UI/account/posting runs: zero. A separate consumer-judged semantic-feedback branch remains unsupported without teacher-owned submissions, rubric, independent expected evidence and correction-time measurements. Notebook-oriented manual grading/generated feedback is a different alternative, not PR integration parity. No new world, automatic grader or breakthrough is justified.
 
 The working release CLI and all 37 existing checks remain unchanged. No real report references, account names, captured documentation, private audit code or issue bodies are included. The real-corpus scope above is unchanged; synthetic fixtures do not validate demand. Publication is delegated to the supervisor, not performed by this CLI.
+
+
+## Copied encoding-grammar challenge (iteration 32)
+
+A private read-only challenge pairs explicit RFC 4648 quartet/padding grammar with decoded-content integrity. Cases include all three payload length remainders, excess/leading padding, trailing encoded data, ordinary LF/CRLF wrapping, non-ASCII whitespace, fixed-seed encoding and physical-LF quotation controls, deletion, altered quotations, duplicate identifiers and source substitution. Separate false-positive, missed-corruption, diagnostic and crash counts describe only exercised synthetic cases; target code, private mutation archives and raw captures are not distributed here.
+
+The strongest baseline is an explicit transport alphabet/padding policy plus ordinary standard-library decoding, not successful decoding alone. Consumer-owned encoding receipts have no demonstrated advantage over that baseline, so no new auditor product or world follows. This bundle retains its working CLI, all 37 consumer regressions, full MIT license and small synthetic fixtures. Historical real-corpus measurements above retain their original scope; synthetic fixtures do not validate demand, authenticity, accessible links, factual truth or breakthrough claims. No new issue collection or account interaction occurred.
+
+Observed private challenge: 100 synthetic cases, false positives 0/25, missed corruptions 8/75, diagnostic mismatches 0, crashes 0. All eight misses involved non-ASCII whitespace erased before decoding; the added padding/trailing-data cases agreed with their independent expectations and are not findings. Eight representative actual CLI calls agreed with API output; a relocated replay confirmed the whitespace case. Root and exact isolated release each passed 37/37 selfchecks. These are bounded designed-case results, not real-corpus accuracy or demand measurements; the read-only target and all private inputs remained unchanged.
+
+
+## Vault portability: native recovery options before another wrapper
+
+A private comparison examines official [encrypted exports](https://bitwarden.com/help/encrypted-export/) and [export data](https://bitwarden.com/help/export-your-data/) documentation. The strongest baseline is native password-protected encrypted JSON with separately retained recovery password, explicit inventory and disposable-data restore. Account-restricted exports are weaker for cross-account recovery: documentation binds them to the original account and warns about key rotation. Password-protected exports are documented as importable into any Bitwarden account. This can veto a missing-native-portability wrapper pitch, not establish compatibility with another server implementation.
+
+The documentation also distinguishes ZIP attachments, JSON passkeys, omitted shared-vault data and omitted trash/Sends. A recoverable encrypted file is not necessarily a complete backup. Eight fixed quotation gates, raw-response provenance and eleven synthetic complete/missing/hash/URL controls constrain the private decision `reject_missing_portable_encrypted_export_wrapper`. Controls validate evidence gating, not recovery or demand. Consumer-owned recovery tasks remain on hold without caller-sealed disposable inputs and independent destination oracle.
+
+Vault, cryptography, account and import executions: zero. No real credentials, security certification, alternate-server compatibility, upstream reproduction, demand or breakthrough claim. No new world or duplicate encryption implementation. This bundle retains the working CLI, all 37 consumer regressions, full MIT license and tiny synthetic fixtures; no real report/account references, copied documentation, private captures or audit scripts. Real-corpus measurements keep their scope above; synthetic fixtures do not validate demand.
 
