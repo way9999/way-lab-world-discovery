@@ -1,0 +1,10 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"id":"empty", "initial":[], "committed":[], "pending":[], "expected":[], "main_expected":[]},
+    {"id":"checkpointed", "initial":[["seed","saved"]], "committed":[], "pending":[], "expected":[["seed","saved"]], "main_expected":[["seed","saved"]]},
+    {"id":"wal-insert", "initial":[["seed","saved"]], "committed":[["insert","new","committed"]], "pending":[], "expected":[["new","committed"],["seed","saved"]], "main_expected":[["seed","saved"]]},
+    {"id":"wal-update-delete", "initial":[["keep","old"],["remove","gone"],["null",null]], "committed":[["update","keep","新しい\nline end"],["delete","remove",null],["insert","empty",""]], "pending":[], "expected":[["empty",""],["keep","新しい\nline end"],["null",null]], "main_expected":[["keep","old"],["null",null],["remove","gone"]]},
+    {"id":"uncommitted", "initial":[["seed","saved"]], "committed":[["insert","durable","yes"]], "pending":[["insert","ghost","not committed"],["update","seed","dirty"]], "expected":[["durable","yes"],["seed","saved"]], "main_expected":[["seed","saved"]]}
+  ]
+}

@@ -1,6 +1,6 @@
 # World Discovery
 
-Status: executable CLI with 39 synthetic consumer checks. Latest private opportunity veto distinguishes official-test replacement from trusted grade authority using public documentation; the latest executable CLI falsifier compares complete attempt histories with last-result-only clean-run claims. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
+Status: executable CLI with 41 synthetic consumer checks. Latest executable falsifier restores real tiny SQLite WAL databases using standard online backup versus main-file-only copies. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
 
 ## Quick start
 
@@ -25,6 +25,7 @@ python project.py falsify-timeouts
 python project.py falsify-causal-edits
 python project.py falsify-cjk-substrings
 python project.py falsify-retry-evidence
+python project.py falsify-wal-recovery
 python selfcheck.py
 python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py timeout_cohort.py causal_edit.py selfcheck.py
 ```
@@ -354,4 +355,23 @@ Official [Actions security guidance](https://docs.github.com/en/actions/referenc
 The private veto requires six fixed documentation spans plus a hash-checked source limitation; eleven synthetic gates cover missing excerpts and invalid provenance. `reject_official_tests_as_grade_authentication` only rejects an unsupported sufficiency claim. These controls are not exploit, sandbox, grading, demand or breakthrough evidence. Student-code, account, live-runner and grade executions are zero. Independent teacher-owned grading remains on hold without sealed tasks, outcome oracles and an authorized safe execution boundary; no new world or runner is proposed.
 
 The release still contains the working commands above, all 39 consumer checks, original code, full MIT license and tiny synthetic fixtures. Real-corpus measurements retain their stated scope; no new issue collection. Real reports, account names, source captures and the private documentation gate are not included. Actual gate and release check results are recorded in the private iteration artifacts, not inferred from synthetic fixtures.
+
+
+## Independent projection and quotation-range challenge (iteration 38)
+
+A private read-only challenge pairs required-field deletion with explicit null and an unrelated document envelope, preserving the documented optional license default. Independent byte enumeration checks LF/CRLF multiline exact quotations against offset-start and insufficient-range negatives. Fixed-seed pairs retain deletion, duplicate identifiers, missing references, source substitution, capture/blob hashes and repaired encoding controls. API observations, representative actual CLI results and separate false-positive/missed-corruption/diagnostic/crash denominators are private artifacts; copied code and mutations are not distributed.
+
+The strongest baseline is ordinary field membership followed by exact values and explicit physical-LF boundaries. Presence receipts or consumer-owned spans justify no new product if that baseline suffices. This release retains its working CLI, all 39 consumer checks, full MIT license and tiny synthetic fixtures. Real-corpus measurements retain their stated scope; synthetic fixtures establish neither demand, authenticity, link accessibility nor factual truth. No new issue collection, account interaction, upstream reproduction, world or breakthrough claim; publishing remains delegated to the supervisor.
+
+## SQLite WAL recovery: a hash-correct file can be an incomplete backup
+
+Run `python project.py falsify-wal-recovery`. Five tiny synthetic cases independently list expected ID/text rows: empty table, checkpointed state, committed WAL insert, update/delete with null/empty/multiline Unicode, and pending uncommitted writes. These are real file-backed SQLite operations, not a mocked WAL or a reproduction of an upstream report.
+
+The strongest baseline is existing `sqlite3.Connection.backup` from a separate reader. Another existing alternative rolls back pending changes, obtains a successful quiescent TRUNCATE checkpoint, then copies the main file. The candidate copies only the live main file and checks SHA-256; it is intentionally not the strongest backup configuration. Each closed recovered image is read independently, then reopened after the generated source database and sidecars are removed. Exact manual rows, structural integrity, copied-byte hashes, checkpoint status, source main/WAL stability, reverse initial order and standalone-image stability are checked. A deliberately incorrect expected answer must produce `no_signal` and CLI exit 1 rather than a rejection claim.
+
+`reject_main_file_hash_as_live_recovery` is emitted only if all controls pass and both committed-insert and update/delete cases distinguish main-file copying from the declared recovery oracle. Otherwise the command emits `no_signal` and exits 1; input errors exit 2. The JSON includes each actual/expected result, WAL size, SQLite version and fixture SHA-256. This is ordinary SQLite backup behavior, not a new backup algorithm. Existing backup meeting the task rejects new-wrapper necessity; no world product is proposed.
+
+Scope: tiny sequential synthetic databases with autocheckpoint disabled, not concurrent writer races, process termination, power-loss durability, filesystem persistence, performance, arbitrary application compatibility, real recovery demand or breakthrough. Source removal is not a crash. The private source report concerns an offline shell, not observed WAL loss. Real-corpus measurements above are unchanged; no new issue collection or upstream reproduction. The self-contained release has 41 consumer checks, original code, MIT and synthetic fixtures only; no real reports, accounts or raw captures.
+
+Observed with SQLite 3.50.4: online backup and quiescent checkpoint copy each recovered **5/5** exact manual cases; main-file-only copying recovered **2/5** despite matching file hashes and `integrity_check=ok` in all cases. All eleven mechanism controls passed, as did the wrong-oracle/CLI regression; decision `reject_main_file_hash_as_live_recovery`. Workspace and exact isolated release selfchecks each passed **41/41**. These are bounded synthetic execution results, not user demand, upstream loss or durability measurements.
 

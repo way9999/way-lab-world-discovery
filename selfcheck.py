@@ -27,6 +27,7 @@ import timeout_cohort
 import causal_edit
 import cjk_substring
 import retry_evidence
+import wal_recovery
 
 
 class Checks(unittest.TestCase):
@@ -669,6 +670,34 @@ class Checks(unittest.TestCase):
             self.assertEqual(project.main(["falsify-retry-evidence"]), 1)
         self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
 
+    def test_wal_recovery_committed_loss_and_uncommitted_exclusion(self):
+        result = self.isolated_run("falsify-wal-recovery")
+        self.assertEqual(result["decision"], "reject_main_file_hash_as_live_recovery")
+        self.assertTrue(all(result["checks"].values()), result)
+        rows = {row["id"]: row for row in result["cases"]}
+        self.assertEqual(len(rows), 5)
+        for name in ("wal-insert", "wal-update-delete", "uncommitted"):
+            row = rows[name]
+            self.assertGreater(row["wal_bytes"], 0)
+            self.assertTrue(row["copied_hash_matches"])
+            self.assertEqual(row["actual"]["main_copy"]["integrity"], ["ok"])
+            self.assertNotEqual(row["actual"]["main_copy"]["rows"], row["expected"])
+        self.assertEqual(rows["uncommitted"]["actual"]["online_backup"]["rows"],
+                         [["durable", "yes"], ["seed", "saved"]])
+        self.assertEqual(rows["wal-update-delete"]["actual"]["online_backup"]["rows"],
+                         [["empty", ""], ["keep", "新しい\nline\u2028end"], ["null", None]])
+
+    def test_wal_recovery_wrong_oracle_cannot_claim_rejection(self):
+        fixture = research.load(wal_recovery.FIXTURE)
+        fixture["cases"][2]["expected"] = [["seed", "saved"]]
+        result = wal_recovery.evaluate(fixture)
+        self.assertEqual(result["decision"], "no_signal")
+        self.assertFalse(result["checks"]["manual_oracles"])
+        output = io.StringIO()
+        with patch.object(project, "falsify_wal_recovery", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-wal-recovery"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -717,6 +746,7 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-causal-edits")["decision"], "reject_content_hash_as_causal_version")
         self.assertEqual(run("falsify-cjk-substrings")["decision"], "reject_ngram_bag_as_literal_substring")
         self.assertEqual(run("falsify-retry-evidence")["decision"], "reject_last_result_as_clean_evidence")
+        self.assertEqual(run("falsify-wal-recovery")["decision"], "reject_main_file_hash_as_live_recovery")
 
 
 if __name__ == "__main__":

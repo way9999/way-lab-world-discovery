@@ -26,6 +26,7 @@ from timeout_cohort import falsify as falsify_timeouts
 from causal_edit import falsify as falsify_causal_edits
 from cjk_substring import falsify as falsify_cjk_substrings
 from retry_evidence import falsify as falsify_retry_evidence
+from wal_recovery import falsify as falsify_wal_recovery
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -137,6 +138,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("falsify-causal-edits", help="compare synthetic content hashes with causal read-set revisions")
     commands.add_parser("falsify-cjk-substrings", help="compare synthetic literal CJK substrings with existing SQLite and ngram bags")
     commands.add_parser("falsify-retry-evidence", help="compare synthetic full attempt history with last-result-only clean claims")
+    commands.add_parser("falsify-wal-recovery", help="restore synthetic live WAL databases with standard backup versus main-file copy")
     args = parser.parse_args(argv)
     try:
         if args.command == "collect":
@@ -180,6 +182,8 @@ def main(argv: list[str] | None = None) -> int:
             result = falsify_cjk_substrings()
         elif args.command == "falsify-retry-evidence":
             result = falsify_retry_evidence()
+        elif args.command == "falsify-wal-recovery":
+            result = falsify_wal_recovery()
         else:
             safe_output(args.out)
             result = example(args.out)
@@ -194,6 +198,8 @@ def main(argv: list[str] | None = None) -> int:
             return 0 if result["decision"] == "reject_ngram_bag_as_literal_substring" else 1
         if args.command == "falsify-retry-evidence":
             return 0 if result["decision"] == "reject_last_result_as_clean_evidence" else 1
+        if args.command == "falsify-wal-recovery":
+            return 0 if result["decision"] == "reject_main_file_hash_as_live_recovery" else 1
         return 1 if args.command in ("census", "falsify-census") and not result["matches"] else 0
     except (OSError, ValueError, TypeError, KeyError) as error:
         # Never echo arbitrary upstream response bodies or credentials.
