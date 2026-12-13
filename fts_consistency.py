@@ -1,6 +1,7 @@
 """External-content FTS5 synchronization, not relevance or demand evaluation."""
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import closing
 import hashlib
 import json
@@ -78,25 +79,33 @@ def inspect(path, queries):
                 content_count=counts[0], unfiltered_fts_count=counts[1])
 
 
-def evaluate(fixture):
-    cases = []
+def _evaluate_case(item):
+    index, case = item
+    actual = {}
+    reopen = reverse = True
     with tempfile.TemporaryDirectory(prefix="fts-consistency-") as temporary:
         root = Path(temporary)
-        reopen = reverse = True
-        for index, case in enumerate(fixture["cases"]):
-            actual = {}
-            for method in METHODS:
-                path = root / f"{index}-{method}.sqlite"
-                create(path, case, method)
-                actual[method] = inspect(path, case["expected"])
-                reopen &= inspect(path, case["expected"]) == actual[method]
-                reversed_case = {**case, "initial": list(reversed(case["initial"]))}
-                reversed_path = root / f"{index}-{method}-reverse.sqlite"
-                create(reversed_path, reversed_case, method)
-                reverse &= inspect(reversed_path, case["expected"]) == actual[method]
-            cases.append(dict(id=case["id"], expected=case["expected"], actual=actual,
-                              frozen_expected=case["frozen_expected"],
-                              frozen_consistent=case["frozen_consistent"]))
+        for method in METHODS:
+            path = root / f"{index}-{method}.sqlite"
+            create(path, case, method)
+            actual[method] = inspect(path, case["expected"])
+            reopen &= inspect(path, case["expected"]) == actual[method]
+            reversed_case = {**case, "initial": list(reversed(case["initial"]))}
+            reversed_path = root / f"{index}-{method}-reverse.sqlite"
+            create(reversed_path, reversed_case, method)
+            reverse &= inspect(reversed_path, case["expected"]) == actual[method]
+    return (dict(id=case["id"], expected=case["expected"], actual=actual,
+                 frozen_expected=case["frozen_expected"],
+                 frozen_consistent=case["frozen_consistent"]), reopen, reverse)
+
+
+def evaluate(fixture):
+    # Each case owns its connections and files; map preserves fixture order.
+    with ThreadPoolExecutor(max_workers=4) as workers:
+        results = list(workers.map(_evaluate_case, enumerate(fixture["cases"])))
+    cases = [case for case, _, _ in results]
+    reopen = all(opened for _, opened, _ in results)
+    reverse = all(reversed_ok for _, _, reversed_ok in results)
     checks = dict(
         manual_oracles=all(c["actual"][m]["hits"] == c["expected"]
                            for c in cases for m in ("triggers", "rebuild")),
