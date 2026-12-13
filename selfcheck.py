@@ -30,6 +30,20 @@ import retry_evidence
 import wal_recovery
 import fts_consistency
 
+# One isolated interpreter owns ordinary CLI calls; fault probes retain separate
+# processes. The parent enforces the existing deadline on every request/reply.
+CLI_WORKER = """import contextlib,io,json,sys
+sys.path.insert(0,sys.argv[1])
+import project
+for line in sys.stdin:
+    output,error=io.StringIO(),io.StringIO()
+    with contextlib.redirect_stdout(output),contextlib.redirect_stderr(error):
+        code=project.main(json.loads(line))
+    print(json.dumps([code,output.getvalue(),error.getvalue()]),flush=True)
+"""
+FAULT_PROBES = ("falsify-history", "falsify-offline-retry",
+                "falsify-offline-crash", "falsify-seeds")
+
 
 class Checks(unittest.TestCase):
     @classmethod
@@ -40,20 +54,50 @@ class Checks(unittest.TestCase):
         shutil.copytree(Path(__file__).resolve().parent, cls.release,
                         ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
         cls.probe_results = {}
+        cls.cli_worker = subprocess.Popen(
+            [sys.executable, "-I", "-S", "-B", "-c", CLI_WORKER, str(cls.release)],
+            cwd=cls.release_root, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True)
+        cls.cli_reader = ThreadPoolExecutor(max_workers=1)
         # Independent temporary stores let bounded process probes overlap.
         # Futures retain failures too: later consumer assertions never rerun a failed probe.
         cls.probe_workers = ThreadPoolExecutor(max_workers=2)
         cls.probe_futures = {name: cls.probe_workers.submit(cls.execute_isolated, (name,))
-                             for name in ("falsify-history", "falsify-offline-retry",
-                                          "falsify-offline-crash", "falsify-seeds")}
+                             for name in FAULT_PROBES}
 
     @classmethod
     def tearDownClass(cls):
-        cls.probe_workers.shutdown(wait=True)
-        cls.release_tmp.cleanup()
+        try:
+            cls.probe_workers.shutdown(wait=True)
+            cls.cli_worker.stdin.close()
+            cls.cli_worker.wait(timeout=5)
+            if cls.cli_worker.returncode:
+                raise RuntimeError(cls.cli_worker.stderr.read())
+        finally:
+            if cls.cli_worker.poll() is None:
+                cls.cli_worker.kill()
+                cls.cli_worker.wait(timeout=5)
+            cls.cli_reader.shutdown(wait=True)
+            for stream in (cls.cli_worker.stdin, cls.cli_worker.stdout, cls.cli_worker.stderr):
+                stream.close()
+            cls.release_tmp.cleanup()
 
     @classmethod
     def execute_isolated(cls, args):
+        if args[0] not in FAULT_PROBES:
+            cls.cli_worker.stdin.write(json.dumps(args) + "\n")
+            cls.cli_worker.stdin.flush()
+            reply = cls.cli_reader.submit(cls.cli_worker.stdout.readline)
+            try:
+                line = reply.result(timeout=5)
+            except TimeoutError:
+                cls.cli_worker.kill()
+                cls.cli_worker.wait(timeout=5)
+                raise
+            if not line:
+                raise RuntimeError("isolated CLI worker exited: " + cls.cli_worker.stderr.read())
+            code, output, error = json.loads(line)
+            return subprocess.CompletedProcess(args, code, output, error)
         return subprocess.run(
             [sys.executable, "-I", "-S", "-B", str(cls.release / "project.py"), *args],
             cwd=cls.release_root, capture_output=True, text=True,
