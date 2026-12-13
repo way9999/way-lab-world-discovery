@@ -1,6 +1,6 @@
 # World Discovery
 
-Status: executable CLI with 41 synthetic consumer checks. Latest executable falsifier restores real tiny SQLite WAL databases using standard online backup versus main-file-only copies. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
+Status: executable CLI with 43 synthetic consumer checks. Latest falsifier compares current external-content FTS5 search hits with structural integrity checks, configured triggers and rebuild. Python 3.11+ standard library only; measured with Python 3.14. MIT licensed. No package installation, account access, model calls or private corpus required. No breakthrough or demand-validation claim.
 
 ## Quick start
 
@@ -26,6 +26,7 @@ python project.py falsify-causal-edits
 python project.py falsify-cjk-substrings
 python project.py falsify-retry-evidence
 python project.py falsify-wal-recovery
+python project.py falsify-fts-consistency
 python selfcheck.py
 python -m py_compile project.py research.py roundtrip.py aggregation.py history.py retrieval_probe.py offline_retry.py offline_crash.py seed_probe.py census_probe.py feedback_gate.py archive_identity.py timeout_cohort.py causal_edit.py selfcheck.py
 ```
@@ -66,7 +67,7 @@ Alternatives considered before proposing tools: SQLite FTS5 ranking, Service Wor
 
 ## Verification state
 
-`selfcheck.py` has 39 offline tests, retaining historical consumer assertions and adding recovered/incomplete attempt-history, invalid-input and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
+`selfcheck.py` has 43 offline tests, retaining historical consumer assertions and adding FTS5 synchronization and failed-oracle/CLI regressions. Process-heavy probes run once in an exact isolated release copy, with their actual results shared by detailed and release assertions. History, response-loss, nine actual client kills, process/order seed checks and all historical consumer assertions remain. Mock collection does not certify live connectivity. Historical measurements below apply only to their recorded executions; current acceptance is recorded with the current iteration artifacts.
 
 The current default entry overlaps four independent process-heavy probes using two worker threads. Each still runs once in its own subprocess with independent temporary stores; failed futures are retained rather than retried by later consumer assertions. All 39 tests, nine client kills, five history exits, response-loss scenarios, seed configurations, output assertions and original per-process deadlines remain. A previously reported supervisor timeout passed on exact local replay; this scheduling change reduces serial waiting but does not establish that timeout's cause or guarantee latency on other machines.
 
@@ -374,4 +375,22 @@ The strongest baseline is existing `sqlite3.Connection.backup` from a separate r
 Scope: tiny sequential synthetic databases with autocheckpoint disabled, not concurrent writer races, process termination, power-loss durability, filesystem persistence, performance, arbitrary application compatibility, real recovery demand or breakthrough. Source removal is not a crash. The private source report concerns an offline shell, not observed WAL loss. Real-corpus measurements above are unchanged; no new issue collection or upstream reproduction. The self-contained release has 41 consumer checks, original code, MIT and synthetic fixtures only; no real reports, accounts or raw captures.
 
 Observed with SQLite 3.50.4: online backup and quiescent checkpoint copy each recovered **5/5** exact manual cases; main-file-only copying recovered **2/5** despite matching file hashes and `integrity_check=ok` in all cases. All eleven mechanism controls passed, as did the wrong-oracle/CLI regression; decision `reject_main_file_hash_as_live_recovery`. Workspace and exact isolated release selfchecks each passed **41/41**. These are bounded synthetic execution results, not user demand, upstream loss or durability measurements.
+
+
+## Independent capture-topology challenge (iteration 40)
+
+A separate private read-only challenge crosses independent base64 quartet/padding grammar with derived, raw, safe-alias and unreferenced-source consumption. Payload-length and wrapping controls distinguish invalid transport from changed decoded content. Required metadata membership repairs are rechecked with explicit-null/deletion pairs; independent physical-LF byte enumeration checks randomized multiline ranges. Overlong missing-file declarations test structured API/CLI rejection, without creating long filenames. Actual false positives, missed corruptions, diagnostic mismatches and crashes are recorded separately in private results, not inferred from earlier target versions.
+
+Ordinary grammar validation, field membership and filesystem error handling are the strongest baseline; satisfying the same contract kills new-wrapper necessity. Passing cases concern only exercised synthetic inputs and the copied snapshot, not this release CLI's accuracy, truth, accessibility, demand or a breakthrough. Target code, mutation archives, raw captures, real accounts and private logs are not distributed. This self-contained release retains 41 consumer checks, MIT and synthetic fixtures; no new collection, upstream reproduction or publishing.
+
+
+## FTS5: structural health is not current-content search eligibility
+
+Run `python project.py falsify-fts-consistency`. Seven tiny independent synthetic query/rowid oracles cover empty, unchanged, preexisting rows without rebuild, committed insert/update/delete and rolled-back mutations. Real file-backed external-content indexes are closed/reopened, then repeated with reversed initial insertion order. This is a consistency experiment, not relevance evaluation or reproduction of a reported upstream problem.
+
+The strongest baseline uses ordinary initial rebuild plus same-transaction insert/update/delete triggers. A second baseline rebuilds after mutations. The frozen-postings ablation omits synchronization. The [official FTS5 contract](https://www.sqlite.org/fts5.html) explicitly states triggers do not backfill old rows and external-content comparison requires `INSERT INTO search(search,rank) VALUES('integrity-check',1)`. Neither `PRAGMA integrity_check`, the default FTS integrity command nor an unfiltered external-content row count alone establishes current search hits. Queries return rowids only, avoiding fetches of deleted external text.
+
+The command emits `reject_structure_as_search_freshness` only when configured baselines match all manual oracles, four stale cases differ despite passing structural checks, rank=1 distinguishes exactly those cases, and rollback/reopen/reversed-order controls pass. Otherwise `no_signal` exits 1; input errors exit 2. A deliberately wrong oracle is regression-tested. JSON contains per-case actual/expected hits, structural/external checks, SQLite version and fixture SHA-256; current execution logs remain private iteration artifacts.
+
+Ordinary configured SQLite meeting the task kills new-wrapper necessity. No new world, relevance-quality gain, performance, concurrency, crash/power-loss durability, application compatibility, upstream repair, demand or breakthrough claim. Existing real-corpus measurements retain their explicit convenience-sample scope; synthetic fixtures do not validate demand. No new issue collection. This independent release contains original code, 43 consumer checks, full MIT and small synthetic fixtures only, not real reports, raw captures, accounts or private logs.
 

@@ -28,6 +28,7 @@ import causal_edit
 import cjk_substring
 import retry_evidence
 import wal_recovery
+import fts_consistency
 
 
 class Checks(unittest.TestCase):
@@ -698,6 +699,36 @@ class Checks(unittest.TestCase):
             self.assertEqual(project.main(["falsify-wal-recovery"]), 1)
         self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
 
+    def test_fts_consistency_current_hits_stale_postings_and_rollback(self):
+        result = self.isolated_run("falsify-fts-consistency")
+        self.assertEqual(result["decision"], "reject_structure_as_search_freshness")
+        self.assertTrue(all(result["checks"].values()), result)
+        rows = {row["id"]: row for row in result["cases"]}
+        self.assertEqual(len(rows), 7)
+        for row in rows.values():
+            for method in ("triggers", "rebuild"):
+                self.assertEqual(row["actual"][method]["hits"], row["expected"])
+        for name in ("preexisting", "insert", "update", "delete"):
+            observed = rows[name]["actual"]["frozen"]
+            self.assertEqual(observed["integrity"], ["ok"])
+            self.assertTrue(observed["default_fts_integrity"])
+            self.assertEqual(observed["external_error"], "SQLITE_CORRUPT_VTAB")
+        self.assertEqual(rows["update"]["actual"]["frozen"]["hits"]["amber"], [1])
+        self.assertEqual(rows["update"]["actual"]["triggers"]["hits"]["amber"], [])
+        self.assertEqual(rows["update"]["actual"]["triggers"]["hits"]["cobalt"], [1])
+        self.assertEqual(rows["rollback"]["actual"]["triggers"]["hits"]["violet"], [])
+
+    def test_fts_consistency_wrong_oracle_cannot_claim_rejection(self):
+        fixture = research.load(fts_consistency.FIXTURE)
+        fixture["cases"][4]["expected"]["cobalt"] = []
+        result = fts_consistency.evaluate(fixture)
+        self.assertFalse(result["checks"]["manual_oracles"])
+        self.assertEqual(result["decision"], "no_signal")
+        output = io.StringIO()
+        with patch.object(project, "falsify_fts_consistency", return_value=result), redirect_stdout(output):
+            self.assertEqual(project.main(["falsify-fts-consistency"]), 1)
+        self.assertEqual(json.loads(output.getvalue())["decision"], "no_signal")
+
     def test_release_runs_isolated_without_private_data_or_siblings(self):
         isolated = self.release
         run = self.isolated_run
@@ -747,6 +778,7 @@ print(json.dumps(results))
         self.assertEqual(run("falsify-cjk-substrings")["decision"], "reject_ngram_bag_as_literal_substring")
         self.assertEqual(run("falsify-retry-evidence")["decision"], "reject_last_result_as_clean_evidence")
         self.assertEqual(run("falsify-wal-recovery")["decision"], "reject_main_file_hash_as_live_recovery")
+        self.assertEqual(run("falsify-fts-consistency")["decision"], "reject_structure_as_search_freshness")
 
 
 if __name__ == "__main__":

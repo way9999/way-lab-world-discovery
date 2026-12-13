@@ -1,0 +1,12 @@
+{
+  "synthetic": true,
+  "cases": [
+    {"id":"empty","initial":[],"operations":[],"commit":true,"initial_rebuild":true,"expected":{"amber":[]},"frozen_expected":{"amber":[]},"frozen_consistent":true},
+    {"id":"unchanged","initial":[[1,"amber lake"],[2,"cobalt hill"]],"operations":[],"commit":true,"initial_rebuild":true,"expected":{"amber":[1],"cobalt":[2]},"frozen_expected":{"amber":[1],"cobalt":[2]},"frozen_consistent":true},
+    {"id":"preexisting","initial":[[1,"amber lake"]],"operations":[],"commit":true,"initial_rebuild":false,"expected":{"amber":[1]},"frozen_expected":{"amber":[]},"frozen_consistent":false},
+    {"id":"insert","initial":[[1,"amber lake"]],"operations":[["insert",2,"cobalt hill"]],"commit":true,"initial_rebuild":true,"expected":{"amber":[1],"cobalt":[2]},"frozen_expected":{"amber":[1],"cobalt":[]},"frozen_consistent":false},
+    {"id":"update","initial":[[1,"amber lake"],[2,"quiet hill"]],"operations":[["update",1,"cobalt 新しい\nline"]],"commit":true,"initial_rebuild":true,"expected":{"amber":[],"cobalt":[1],"quiet":[2]},"frozen_expected":{"amber":[1],"cobalt":[],"quiet":[2]},"frozen_consistent":false},
+    {"id":"delete","initial":[[1,"amber lake"],[2,"cobalt hill"]],"operations":[["delete",1,null]],"commit":true,"initial_rebuild":true,"expected":{"amber":[],"cobalt":[2]},"frozen_expected":{"amber":[1],"cobalt":[2]},"frozen_consistent":false},
+    {"id":"rollback","initial":[[1,"amber lake"],[2,"cobalt hill"]],"operations":[["update",1,"violet"],["delete",2,null],["insert",3,"violet"]],"commit":false,"initial_rebuild":true,"expected":{"amber":[1],"cobalt":[2],"violet":[]},"frozen_expected":{"amber":[1],"cobalt":[2],"violet":[]},"frozen_consistent":true}
+  ]
+}
